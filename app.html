@@ -75,11 +75,22 @@ tbody tr.sel{background:var(--accent-soft)}
 .chip.gray{background:var(--line-2);color:var(--ink-2)}
 .chip.green{background:var(--ok-soft);color:var(--ok)}
 .chip.ex{background:var(--line-2);color:var(--ink-2);font-weight:500;margin-left:4px}
+.row-del{padding:2px 7px;font-size:13px;line-height:1.2;color:var(--ink-2);border-color:transparent;background:transparent}
+.row-del:hover{color:var(--mine);border-color:var(--mine);background:var(--mine-soft)}
+.undo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--warn-soft);border-bottom:1px solid var(--line-2);font-size:13px}
 .legend{padding:10px 16px;font-size:12px;color:var(--ink-2)}
 /* 상세 */
-.tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line-2);overflow-x:auto}
-.tab{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:14px 14px;font-size:15px;color:var(--ink-2);white-space:nowrap}
-.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+/* 단계 표시줄: ① 지원 정보 → ② 학생부 → ③ 예상질문지 → ④ 모의면접 */
+.tabs{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line-2);overflow-x:auto;align-items:center}
+.tab{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;background:none;padding:6px 14px 6px 6px;font-size:15px;color:var(--ink-2);white-space:nowrap}
+.tab .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line-2);font-size:13px;font-weight:700}
+.tab.done .num{background:var(--ok-soft);color:var(--ok)}
+.tab.next{border-color:var(--accent);color:var(--ink)}
+.tab.next .num{background:var(--accent);color:var(--accent-ink)}
+.tab[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
+.tab.extra{margin-left:auto;padding-left:14px}
+.tab-arrow{color:var(--ink-2);font-size:13px}
+.step-nav{display:flex;gap:8px;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid var(--line-2)}
 .body{padding:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-weight:600}
@@ -138,6 +149,11 @@ textarea{resize:vertical;line-height:1.6}
 .flags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
 .timer{font:500 13px var(--f-mono)}
 .timer.over{color:var(--mine)}
+.round-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.round-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.round-answer{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.round-entry{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+@media(max-width:640px){.round-grid{grid-template-columns:1fr}}
 .empty{padding:28px 18px;color:var(--ink-2);text-align:center}
 mark{background:var(--mine-soft);color:var(--mine);border-radius:3px;padding:0 2px}
 .result li{margin-bottom:4px}
@@ -146,18 +162,19 @@ h1,h2,h3,.career-title,.year-t,.mine-h .t,.qa .q,.narr,.item-k{word-break:keep-a
 @media (max-width:560px){
   .career-title{font-size:21px}
   .board-tbl thead{display:none}                       /* 좁은 화면에서는 표 대신 줄 단위로 */
-  .board-tbl tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px}
+  .board-tbl tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;gap:2px 8px;align-items:center;padding:10px}
   .board-tbl td{border:0;padding:0}
   .board-tbl td:nth-child(1){grid-column:1;grid-row:1}
   .board-tbl td:nth-child(2){grid-column:2;grid-row:1 / span 2}
   .board-tbl td:nth-child(3){grid-column:3;grid-row:1;text-align:right}
   .board-tbl td:nth-child(4){grid-column:3;grid-row:2;text-align:right}
+  .board-tbl td:nth-child(5){grid-column:4;grid-row:1 / span 2;text-align:right}
   .board-tbl tr{border-bottom:1px solid var(--line-2)}
   .panel-h{flex-wrap:wrap;align-items:baseline}      /* 이름과 대학명이 한 줄에 끼지 않게 */
 }
 /* 학년별 학생부 */
 .sec-h{font:700 17px/1.3 var(--f-disp);margin:0}
-/* 학생부·정보 탭을 네 구역으로 나눈다 */
+/* 지원 정보·학생부 단계를 구역으로 나눈다 */
 .sec{display:grid;gap:12px;padding-top:20px;border-top:1px solid var(--line-2)}
 .sec:first-child{padding-top:0;border-top:0}
 .sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -205,8 +222,13 @@ details.year[open] > summary::before{content:"▾"}
 .app-chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:600}
 .app-chip.add{border-style:dashed;color:var(--ink-2)}
 /* 진로 */
-.career{background:var(--accent-soft);border-radius:10px;padding:14px 18px;margin:14px 16px 0;display:grid;gap:6px}
-.career.empty-career{background:var(--ground);border:1px dashed var(--line)}
+.career{background:var(--accent-soft);border-radius:10px;padding:10px 16px;margin:12px 16px 0}
+.career summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.career summary .career-title{font-size:17px}
+.career summary .more{margin-left:auto;font-size:12px;color:var(--ink-2)}
+.career[open] summary .more{display:none}
+.career-body{display:grid;gap:6px;margin-top:8px}
+.career-line{margin:10px 16px 0;font-size:13px}
 .career-title{font:800 24px/1.3 var(--f-disp);text-wrap:balance}
 .basis{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:14px}
 .basis b{display:inline-block;min-width:52px;color:var(--accent);font-weight:600}
@@ -217,10 +239,10 @@ details.year[open] > summary::before{content:"▾"}
 .cam{width:100%;max-width:320px;border-radius:8px;background:#000;display:block}
 a.btn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;
   color:var(--ink);text-decoration:none;background:var(--paper);text-align:center}
-.intro{background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:20px;display:grid;gap:10px}
-.intro h2{font:700 18px/1.3 var(--f-disp);margin:0}
-.intro ol{margin:0;padding-left:20px;display:grid;gap:7px;font-size:14.5px;line-height:1.7}
-.intro .row{margin-top:2px}
+.intro{background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-bottom:14px}
+.intro summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px}
+.intro summary .spacer{flex:1}
+.intro ol{margin:10px 0 0;padding-left:20px;display:grid;gap:7px;font-size:14.5px;line-height:1.7}
 @media (prefers-reduced-motion:no-preference){.msg{animation:in .18s ease-out}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
 </style>
 
@@ -241,9 +263,10 @@ a.btn{display:inline-block;border:1px solid var(--line);border-radius:8px;paddin
         <h2 id="h-board">반 현황</h2>
         <button id="add" class="primary">+ 학생 추가</button>
       </div>
+      <div id="undo-box"></div>
       <div class="tbl-wrap">
         <table class="board-tbl">
-          <thead><tr><th>순위</th><th>학생 · 지원</th><th>면접일</th><th>지뢰</th></tr></thead>
+          <thead><tr><th>순위</th><th>학생 · 지원</th><th>면접일</th><th>지뢰</th><th></th></tr></thead>
           <tbody id="board"></tbody>
         </table>
       </div>
@@ -344,7 +367,11 @@ const EXAMPLES = [
 /* ───────── 저장소 ───────── */
 let students = [], selId = null, selApp = null, tab = "info", col = null, aiReady = null;   // aiReady: null=확인 중
 let searchReady = false;                                     // 이 사람 계정에 검색 도구가 연결돼 있나 — 없으면 버튼을 숨긴다
-const LS = "interview-room-v1", LS_BANK = "interview-room-bank-v1";
+let lastDeleted = null, gasOpen = false;
+const LS = "interview-room-v1", LS_BANK = "interview-room-bank-v1", LS_GAS = "susi.gas.url";
+function getGasUrl(){ try { return (localStorage.getItem(LS_GAS) || "").trim(); } catch { return ""; } }
+function setGasUrl(u){ try { const v = (u || "").trim(); if (v) localStorage.setItem(LS_GAS, v); else localStorage.removeItem(LS_GAS); } catch {} }
+const hasAI = () => aiReady === true || !!getGasUrl();
 /* 대학·전형별 면접 방식은 학생이 아니라 대학에 딸린 정보다. 한 번 적어 두면 같은 곳을 지원한
    다른 학생에게도 자동으로 쓰인다. */
 let bank = {};
@@ -365,9 +392,13 @@ function lsPut(key, val){                                     // 한도 초과�
     return false;
   }
 }
-function lsSet(){ return lsPut(LS, students.filter(s=>!s.example || s.dirty)); }
+function lsSet(forceAll = false){ return lsPut(LS, forceAll ? students : students.filter(s=>!s.example || s.dirty)); }
 
 async function initStore(){
+  try {
+    const qGas = new URLSearchParams(location.search).get("gas");
+    if (qGas && /^https:\/\/script\.google\.com\/macros\/s\//.test(qGas.trim())) setGasUrl(qGas.trim());
+  } catch {}
   let loaded = null;
   try {
     const use = window.claude?.use;
@@ -394,9 +425,9 @@ async function initStore(){
     const m = await window.claude?.use?.("mcp");
     searchReady = !!(await m?.listTools("Firecrawl"))?.servers?.[0]?.tools?.length;
   } catch { searchReady = false; }
-  if (!aiReady) $("#store").textContent += " · AI 기능은 claude.ai 앱에서만";
+  if (!aiReady) $("#store").textContent += getGasUrl() ? " · 앱스크립트 AI 연결됨" : " · AI 기능은 앱스크립트 연결 또는 claude.ai 앱";
   $("#store").after(howTo());
-  students = loaded && loaded.length ? loaded : structuredClone(EXAMPLES);
+  students = Array.isArray(loaded) ? (loaded.length || localStorage.getItem(LS + ".cleared") === "1" ? loaded : structuredClone(EXAMPLES)) : structuredClone(EXAMPLES);
   for (const s of students){                                  // 지원 하나만 쓰던 판 → 지원 목록으로
     if (!s.apps){
       s.apps = [newApp({univ:s.univ, dept:s.dept, track:s.track, itype:s.itype, date:s.date,
@@ -420,7 +451,7 @@ function trimForSave(s){
   for (const a of body.apps || []) if (a.chat?.length > 40) a.chat = a.chat.slice(-40);
   if (sizeOf(body) > LIMIT && body.raw){ delete body.raw; s.raw = null; }     // 파일 원문이 가장 크다
   while (sizeOf(body) > LIMIT){
-    const longest = (body.apps || []).filter(a => a.chat?.length).sort((x,y) => y.chat.length - x.chat.length)[0];
+    const longest = (body.apps || []).filter(a => a.chat?.length > 4).sort((x,y) => y.chat.length - x.chat.length)[0];
     if (!longest) break;
     longest.chat = longest.chat.slice(-Math.max(4, Math.floor(longest.chat.length / 2)));
   }
@@ -432,8 +463,8 @@ const timers = {}, chains = {};
 function save(s0){
   const s = raw(s0);
   s.dirty = true; s.updatedAt = Date.now();
-  lsSet();
-  if (!col) return;
+  const localOK = lsSet();
+  if (!col) return localOK;
   clearTimeout(timers[s.id]);
   timers[s.id] = setTimeout(() => {
     const body = trimForSave(s);
@@ -441,13 +472,57 @@ function save(s0){
       .then(() => col.doc(s.id).set(body))
       .catch(e => { $("#store").textContent = e?.code === "quota_exceeded" ? "저장 공간이 가득 찼습니다. 끝난 학생을 삭제해 주세요." : "저장 실패 — 잠시 후 다시 수정하면 재시도합니다."; });
   }, 700);
+  return localOK;
 }
 async function removeStudent(s0){
   const s = raw(s0);
+  const idx = students.indexOf(s);
+  lastDeleted = {type:"student", student:structuredClone(s), index:idx < 0 ? students.length : idx, label:s.name || "(이름 없음)"};
   students = students.filter(x => x !== s);
-  lsSet();
+  try { localStorage.setItem(LS + ".cleared", "1"); } catch {}
+  lsSet(true);
   if (col && !s.example) { try { await col.doc(s.id).delete(); } catch {} }
-  selId = students[0]?.id; selApp = null; render();
+  if (selId === s.id){ selId = students[Math.min(Math.max(0, idx), students.length - 1)]?.id; selApp = null; }
+  render();
+}
+function removeApp(s0, appId){
+  const s = raw(s0), list = apps(s);
+  if (list.length <= 1) return removeStudent(s);
+  const idx = list.findIndex(x => x.id === (appId || s0._app?.id));
+  if (idx < 0) return;
+  const [removed] = list.splice(idx, 1);
+  lastDeleted = {type:"app", studentId:s.id, app:structuredClone(removed), index:idx, label:`${s.name || "(이름 없음)"} · ${appLabel(removed)}`};
+  if (selId === s.id && (!selApp || selApp === removed.id)) selApp = list[Math.min(idx, list.length - 1)]?.id;
+  save(s); render();
+}
+function undoDelete(){
+  if (!lastDeleted) return;
+  const d = lastDeleted; lastDeleted = null;
+  if (d.type === "student"){
+    const pos = Math.min(Math.max(0, d.index), students.length);
+    students.splice(pos, 0, d.student);
+    selId = d.student.id; selApp = d.student.apps?.[0]?.id || null;
+    save(d.student);
+  } else if (d.type === "app"){
+    const s = students.find(x => x.id === d.studentId);
+    if (s){
+      const list = apps(s);
+      list.splice(Math.min(Math.max(0, d.index), list.length), 0, d.app);
+      selId = s.id; selApp = d.app.id;
+      save(s);
+    }
+  }
+  render();
+}
+function renderUndo(){
+  const box = $("#undo-box");
+  if (!box) return;
+  if (!lastDeleted){ box.replaceChildren(); return; }
+  box.replaceChildren(h("div",{class:"undo-bar"},
+    h("span",{text:`‘${lastDeleted.label}’ 삭제됨`}),
+    h("div",{class:"row",style:"gap:4px"},
+      h("button",{class:"tiny",text:"되돌리기",onclick:undoDelete}),
+      h("button",{class:"tiny row-del",text:"×",title:"닫기",onclick:()=>{ lastDeleted = null; renderUndo(); }}))));
 }
 
 /* ───────── 계산 ───────── */
@@ -458,7 +533,7 @@ function dday(date){
 }
 /* 한 학생이 수시 여러 장을 쓴다. 학생부는 학생 한 벌, 대학·전형·면접일과 질문지·모의면접은 지원마다 따로.
    화면 코드는 예전처럼 s.univ / s.sheet 로 읽고 쓰되, view()가 그것을 '지금 고른 지원'으로 돌린다. */
-const APP_FIELDS = new Set(["univ","dept","track","itype","date","sheet","chat","practice","check","mockMode","uinfo","field"]);
+const APP_FIELDS = new Set(["univ","dept","track","itype","date","sheet","chat","practice","check","mockMode","mockDraft","mockHistory","mockRounds","mockRoundSeq","uinfo","field"]);
 const newApp = (o = {}) => ({id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
   univ:"", dept:"", track:"학생부종합", itype:"서류 기반 확인 면접", date:"", uinfo:"", sheet:null, chat:[], practice:null, check:[false,false,false,false], ...o});
 const apps = s => ((s._raw || s).apps ||= [newApp()]);
@@ -487,27 +562,63 @@ function ddayChip(date){
 
 /* ───────── 현황표 ───────── */
 function renderBoard(){
+  renderUndo();
   const r = ranked();
   const list = pairs().sort((x,y) => (r.get(x.s.id+"|"+x.a.id) ?? 999) - (r.get(y.s.id+"|"+y.a.id) ?? 999));
   $("#board").replaceChildren(...list.map(({s,a}) => {
-    const rk = r.get(s.id+"|"+a.id), m = mineCount(a), n = apps(s).length;
+    const rk = r.get(s.id+"|"+a.id), m = mineCount(a), n = apps(s).length, idx = apps(s).indexOf(a)+1;
     const open = () => { selId = s.id; selApp = a.id; render(); };
+    const delTitle = n > 1 ? `이 지원(${idx}/${n}) 삭제` : `${s.name || "학생"} 삭제`;
     return h("tr",{class: (s.id===selId && a.id===selApp) ? "sel" : "", tabIndex:0,
         onclick:open, onkeydown:e=>{ if(e.key==="Enter") open(); }},
       h("td",null, rk ? h("span",{class:"rank"+(rk<=3?" hot":""),text:rk}) : h("span",{class:"muted",text:"—"})),
       h("td",null, h("div",{class:"name"}, s.name || "(이름 없음)",
-          n > 1 && h("span",{class:"chip ex",text:`${apps(s).indexOf(a)+1}/${n}`}),
+          n > 1 && h("span",{class:"chip ex",text:`${idx}/${n}`}),
           s.example && h("span",{class:"chip ex",text:"예시"})),
         h("div",{class:"muted",text:appLabel(a)}),
         a.sheet?.career?.title && h("div",{class:"career-mini",text:"진로 · "+a.sheet.career.title})),
       h("td",null, h("div",{class:"num",text:a.date ? a.date.slice(5).replace("-","/") : ""}), ddayChip(a.date)),
-      h("td",null, m == null ? h("span",{class:"muted",text:"—"}) : h("span",{class:"chip "+(m>=4?"red":m>=2?"amber":"green"),text:m+"개"}))
+      h("td",null, m == null ? h("span",{class:"muted",text:"—"}) : h("span",{class:"chip "+(m>=4?"red":m>=2?"amber":"green"),text:m+"개"})),
+      h("td",{style:"padding-left:2px;text-align:right"},
+        h("button",{class:"row-del",text:"×",title:delTitle,"aria-label":delTitle,onclick:e=>{
+          e.stopPropagation();
+          if (n > 1) removeApp(s, a.id); else removeStudent(s);
+        }}))
     );
   }));
 }
 
 /* ───────── 상세 ───────── */
-const TABS = [["info","학생부·정보"],["sheet","예상질문지"],["mock","모의면접"],["blind","블라인드 점검"]];
+// 앞의 네 개는 차례로 밟는 단계, 블라인드 점검은 언제든 여는 도구
+const STEPS = [["info","지원 정보"],["rec","학생부"],["sheet","예상질문지"],["mock","모의면접"]];
+const STEP_DONE = {
+  info: s => !!((s.univ||"").trim() && (s.dept||"").trim()),
+  rec: s => ["1","2","3","0"].some(g => hasGrade(s,g)),
+  sheet: s => !!s.sheet,
+  mock: s => !!(s.chat?.length || s.practice || s.mockHistory?.length || Object.values(s.mockRounds || {}).some(Boolean)),
+};
+const goTab = k => { tab = k; render(); window.scrollTo?.({top:0}); };
+function stepBar(s){
+  const next = STEPS.find(([k]) => !STEP_DONE[k](s))?.[0];
+  const btn = (k, l, i) => {
+    const done = i != null && STEP_DONE[k](s);
+    return h("button",{class:"tab"+(done ? " done" : "")+(k === next ? " next" : "")+(i == null ? " extra" : ""),
+        role:"tab","aria-selected":String(tab===k),"aria-label":l,
+        title: done ? "완료" : k === next ? "다음에 할 단계" : "",
+        onclick:()=>goTab(k)},
+      i != null && h("span",{class:"num",text: done ? "✓" : String(i+1)}), l);
+  };
+  return h("div",{class:"tabs",role:"tablist"},
+    STEPS.flatMap(([k,l],i) => [i > 0 && h("span",{class:"tab-arrow","aria-hidden":"true",text:"›"}), btn(k,l,i)]),
+    btn("blind","블라인드 점검"));
+}
+// 단계 화면 맨 아래: 이전 / 다음 단계로
+function stepNav(prev, next, ...left){
+  const lab = k => STEPS.find(x => x[0] === k)?.[1];
+  return h("div",{class:"step-nav"}, ...left, h("span",{class:"spacer"}),
+    prev && h("button",{text:"← " + lab(prev),onclick:()=>goTab(prev)}),
+    next && h("button",{class:"primary",text:"다음: " + lab(next) + " →",onclick:()=>goTab(next)}));
+}
 function appBar(s0, cur){
   const list = apps(s0);
   return h("div",{class:"appbar"},
@@ -516,27 +627,32 @@ function appBar(s0, cur){
       h("span",{text:appLabel(a)}), ddayChip(a.date))),
     h("button",{class:"app-chip add",text:"+ 지원 추가",onclick:()=>{
       const a = newApp(); list.push(a); selApp = a.id; tab = "info"; save(s0); render();
-    }}));
+    }}),
+    list.length > 1 && h("button",{class:"app-chip danger",text:"이 지원 삭제",title:"현재 선택된 지원 항목만 삭제합니다",onclick:()=>removeApp(s0, cur.id)}));
 }
 const LS_INTRO = "susi.intro.hidden";
+let introOpen = false, careerOpen = false;     // 접어 둔 안내·진로를 다시 그려도 펼친 상태 유지
 function renderIntro(){                                       // 예시만 있고 아직 안 닫았을 때만
   const box = $("#intro");
   if (!box) return;
-  const onlyExamples = students.every(s => s.example && !s.dirty);
+  const onlyExamples = students.length > 0 && students.every(s => s.example && !s.dirty);
   let hidden = false; try { hidden = localStorage.getItem(LS_INTRO) === "1"; } catch {}
   if (!onlyExamples || hidden){ box.replaceChildren(); return; }
-  box.replaceChildren(h("div",{class:"intro"},
-    h("h2",{text:"처음 오셨나요? 예시 학생으로 둘러보세요"}),
-    h("ol",null,
-      h("li",null,"아래 ", h("b",{text:"김하늘"}), "은 예시 학생입니다. 학생부(세특·창체·행발)가 이미 들어 있으니, '학생부·정보' 탭에서 어떤 내용이 들어가는지 보세요."),
-      h("li",null, h("b",{text:"'예상질문지'"}), " 탭을 열면 그 학생부에서 뽑은 질문과 ", h("b",{text:"지뢰 항목"}), "이 나옵니다. 질문마다 학생부 어느 문장에서 나왔는지 근거가 붙어 있습니다."),
-      h("li",null, h("b",{text:"지뢰 항목"}), "은 학생부에 적혀 있는데 학생이 설명하지 못하면 곤란해지는 대목입니다. 면접관이 반드시 묻는 곳이라 먼저 점검합니다."),
-      h("li",null,"내 학생으로 시작하려면 ", h("b",{text:"'+ 학생 추가'"}), "를 누르고 나이스 학생부 파일을 올리세요. 예시 학생은 지우셔도 됩니다.")),
-    h("div",{class:"row"},
-      h("button",{text:"알겠습니다 (다시 안 보기)",onclick:()=>{
+  // 한 줄로 접어 두고, 눌러야 펼친다 — 탭이 첫 화면에 보이게
+  box.replaceChildren(h("details",{class:"intro",open:introOpen,ontoggle:e=>{ introOpen = e.target.open; }},
+    h("summary",null,
+      h("span",{text:"처음 오셨나요? 예시 학생으로 둘러보는 방법"}),
+      h("span",{class:"spacer"}),
+      h("button",{class:"tiny",text:"다시 안 보기",onclick:e=>{
+        e.preventDefault();
         try { localStorage.setItem(LS_INTRO, "1"); } catch {}
         renderIntro();
-      }}))));
+      }})),
+    h("ol",null,
+      h("li",null,"아래 ", h("b",{text:"김하늘"}), "은 예시 학생입니다. ", h("b",{text:"② 학생부"}), " 단계에서 세특·창체·행발이 어떻게 들어가는지 보세요."),
+      h("li",null, h("b",{text:"③ 예상질문지"}), "를 열면 그 학생부에서 뽑은 질문과 ", h("b",{text:"지뢰 항목"}), "이 나옵니다. 질문마다 학생부 어느 문장에서 나왔는지 근거가 붙어 있습니다."),
+      h("li",null, h("b",{text:"지뢰 항목"}), "은 학생부에 적혀 있는데 학생이 설명하지 못하면 곤란해지는 대목입니다. 면접관이 반드시 묻는 곳이라 먼저 점검합니다."),
+      h("li",null,"내 학생으로 시작하려면 ", h("b",{text:"'+ 학생 추가'"}), "를 누르고 위의 ①~④ 단계를 차례로 따라가세요. 예시 학생은 지우셔도 됩니다."))));
 }
 
 const ADIGA = "https://www.adiga.kr/ucp/uvt/uni/univView.do?menuId=PCUVTINF2000";
@@ -567,58 +683,63 @@ function howTo(){                                             // 늘 열어 볼 
     h("summary",{text:"사용 방법"}),
     h("ol",null,
       li(1, "학생 추가", "'+ 학생 추가'를 누르고 대학·학과를 넣은 뒤, 나이스 학생부 파일을 올리거나 직접 붙여넣습니다."),
-      li(2, "예상질문지", aiReady
-        ? "'Claude로 만들기'를 누르면 학생부를 읽고 질문과 지뢰 항목을 뽑습니다."
-        : "'AI 없이 만들기'를 누르면 학생부 문장에서 질문을 뽑습니다. 더 정확한 질문지는 claude.ai 링크에서 만드세요."),
+      li(2, "예상질문지", hasAI()
+        ? "'AI로 만들기'를 누르면 학생부를 읽고 질문과 지뢰 항목을 뽑습니다."
+        : "'앱스크립트로 AI 연결'을 설정하면 무료 Gemini AI로 질문지를 만들고, 'AI 없이 만들기'를 누르면 규칙으로 즉시 뽑습니다."),
       li(3, "인쇄", "질문지 탭의 '인쇄'로 학생에게 줄 종이를 뽑습니다."),
-      li(4, "모의면접", "연습 모드에서 답변 길이와 시간을 점검합니다. 카메라를 켜고 말로 답하는 연습도 됩니다."),
+      li(4, "모의면접", "글이나 음성으로 답하고 교사 기록을 남깁니다. '회차 저장하고 새로 시작'으로 보관한 뒤 '회차 기록·비교'에서 이전 답변과 비교합니다."),
       li(5, "블라인드 점검", "답변에 부모 직업·학교명 같은 금지 표현이 있는지 확인합니다.")),
     h("p",{class:"hint",text:"지뢰 항목은 학생부에 적혀 있는데 학생이 설명하지 못하면 곤란해지는 대목입니다. 면접관이 반드시 묻는 곳이라 먼저 점검합니다."}),
     h("p",{class:"hint",text:"자료는 이 브라우저에만 남습니다. 만든 질문지는 그때그때 인쇄해 두세요."}));
 }
 
 function render(){
-  if (tab !== "mock"){ if (cam.stream) camStop(); hush(); }
+  clearInterval(viewMock._t);
+  if (tab !== "mock") syncMockContext(null);
   renderIntro();
   renderBoard();
   const s0 = students.find(x => x.id === selId);
   const d = $("#detail");
-  if (!s0){ d.replaceChildren(h("div",{class:"empty",text:"왼쪽에서 '+ 학생 추가'를 눌러 시작하세요."})); return; }
+  if (!s0){ syncMockContext(null); d.replaceChildren(h("div",{class:"empty",text:"왼쪽에서 '+ 학생 추가'를 눌러 시작하세요."})); return; }
   const list = apps(s0);
   const cur = list.find(x => x.id === selApp) || list[0];
   selApp = cur.id;
   const s = view(s0, cur);                       // 이 아래 화면 코드는 고른 지원 기준으로 읽고 쓴다
+  if (tab === "mock") syncMockContext(gkey(s) + "|" + (roundView(s).show ? "history" : mockMode(s)));
   const bk = bank[bankKey(cur)];                 // 같은 대학·전형에 적어 둔 면접 방식 가져오기
   if (bk && !(cur.uinfo||"").trim() && bankKey(cur) !== "|"){ cur.uinfo = bk; cur.uinfoFromBank = true; save(s0); }
   d.replaceChildren(
     h("div",{class:"panel-h"},
-      h("h2",null, s0.name || "(이름 없음)"),
-      h("span",{class:"muted",text:[cur.univ, cur.dept, cur.track].filter(Boolean).join(" · ")})),
+      h("div",{class:"row",style:"gap:10px;align-items:baseline"},
+        h("h2",null, s0.name || "(이름 없음)"),
+        h("span",{class:"muted",text:[cur.univ, cur.dept, cur.track].filter(Boolean).join(" · ")})),
+      h("button",{class:"tiny danger",text:"학생 삭제",title:"이 학생과 모든 지원 내역을 삭제합니다",onclick:()=>removeStudent(s0)})),
     appBar(s0, cur),
     careerBanner(s),
-    h("div",{class:"tabs",role:"tablist"}, TABS.map(([k,l]) =>
-      h("button",{class:"tab",role:"tab","aria-selected":String(tab===k),text:l,onclick:()=>{tab=k; render();}}))),
-    h("div",{class:"body"}, ({info:viewInfo, sheet:viewSheet, mock:viewMock, blind:viewBlind})[tab](s))
+    stepBar(s),
+    h("div",{class:"body"}, ({info:viewApp, rec:viewRec, sheet:viewSheet, mock:viewMock, blind:viewBlind})[tab](s))
   );
   if (tab === "mock") { const c = $("#chat"); if (c) c.scrollTop = c.scrollHeight; }
 }
 
 // 진로는 탭과 상관없이 늘 맨 위에 둔다
-function careerBanner(s){
+function careerBanner(s){                       // 한 줄 요약, 누르면 근거까지 펼친다
   const c = s.sheet?.career;
-  if (!c) return h("div",{class:"career empty-career"},
-    h("div",{class:"label",text:"학생부로 본 진로"}),
-    h("span",{class:"muted",text:"예상질문지를 만들면 학생부를 분석한 진로가 여기에 나옵니다."}));
+  if (!c) return h("div",{class:"career-line muted",text:"학생부로 본 진로는 예상질문지를 만들면 여기에 나옵니다."});
   const rules = s.sheet.engine === "rules";
-  return h("div",{class:"career"},
-    h("div",{class:"label",text: rules ? "학생부에 자주 나온 표현 (AI 판단 아님)" : "학생부로 본 진로"}),
-    h("div",{class:"career-title",text:c.title||""}),
-    h("div",{class:"row"},
-      c.field && h("span",{class:"muted",text:"분야 · "+c.field}),
-      c.fit?.level && h("span",{class:"chip "+({"높음":"green","보통":"amber","낮음":"red"}[c.fit.level]||"gray"),text:"지원 학과 연결 "+c.fit.level}),
-      c.fit?.note && h("span",{class:"muted",text:c.fit.note})),
-    (c.basis||[]).length ? h("ul",{class:"basis"}, c.basis.map(b => h("li",null, h("b",{text:b.grade}), b.point))) : null,
-    c.shift ? h("p",{class:"hint",text:"진로 변화 · "+c.shift}) : null);
+  return h("details",{class:"career",open:careerOpen,ontoggle:e=>{ careerOpen = e.target.open; }},
+    h("summary",null,
+      h("span",{class:"label",text: rules ? "자주 나온 표현" : "진로"}),
+      h("span",{class:"career-title",text:c.title||""}),
+      c.fit?.level && h("span",{class:"chip "+({"높음":"green","보통":"amber","낮음":"red"}[c.fit.level]||"gray"),text:"학과 연결 "+c.fit.level}),
+      h("span",{class:"more",text:"근거 보기 ▾"})),
+    h("div",{class:"career-body"},
+      rules && h("span",{class:"muted",text:"학생부에 자주 나온 표현으로 추린 것입니다 (AI 판단 아님)."}),
+      h("div",{class:"row"},
+        c.field && h("span",{class:"muted",text:"분야 · "+c.field}),
+        c.fit?.note && h("span",{class:"muted",text:c.fit.note})),
+      (c.basis||[]).length ? h("ul",{class:"basis"}, c.basis.map(b => h("li",null, h("b",{text:b.grade}), b.point))) : null,
+      c.shift ? h("p",{class:"hint",text:"진로 변화 · "+c.shift}) : null));
 }
 
 function field(s, key, label, type="text", opts){
@@ -975,31 +1096,20 @@ function yearEdit(s, g){
     }));
 }
 
-function viewInfo(s){
-  let armed = false;
-  const del = h("button",{class:"danger",text:"학생 삭제",onclick:()=>{
-    if (!armed){ armed = true; del.textContent = "한 번 더 누르면 삭제됩니다"; return; }
-    removeStudent(s);
-  }});
-  let armedApp = false;
-  const appDel = apps(s).length > 1 && h("button",{class:"danger",text:"이 지원 삭제",onclick:()=>{
-    if (!armedApp){ armedApp = true; appDel.textContent = "한 번 더 누르면 삭제됩니다"; return; }
-    const list = apps(s);
-    list.splice(list.findIndex(x => x.id === s._app.id), 1);
-    selApp = list[0].id; save(s); render();
-  }});
-  const shown = ["3","2","1"].concat(hasGrade(s,"0") ? ["0"] : []);
-  const any = shown.some(g => hasGrade(s,g));
-  const cut = [...new Set(recordPlan(s, 16000).filter(x => x.cut.length < x.t.length).map(x => GR_LABEL[x.g]))];
+const sec = (title, note, ...kids) => h("section",{class:"sec"},
+  h("div",{class:"sec-head"}, h("h3",{text:title}), note && h("span",{class:"muted",text:note})), ...kids);
+const secFold = (title, note, open, ...kids) => h("details",{class:"sec fold",open},
+  h("summary",null, h("h3",{text:title}), h("span",{class:"muted",text:note})), ...kids);
+
+// ① 지원 정보: 대학·학과·면접일과 그 대학 면접 방식
+function viewApp(s){
+  const del = h("button",{class:"danger",text:"학생 삭제",onclick:()=>removeStudent(s)});
+  const appDel = apps(s).length > 1 && h("button",{class:"danger",text:"이 지원 삭제",onclick:()=>removeApp(s, s._app.id)});
   const fld = curField(s), auto = guessField(s.dept);
   const searchStatus = h("span",{class:"status"});
-  const sec = (title, note, ...kids) => h("section",{class:"sec"},
-    h("div",{class:"sec-head"}, h("h3",{text:title}), note && h("span",{class:"muted",text:note})), ...kids);
-  const secFold = (title, note, open, ...kids) => h("details",{class:"sec fold",open},
-    h("summary",null, h("h3",{text:title}), h("span",{class:"muted",text:note})), ...kids);
 
   return h("div",{class:"info"},
-    s.example && h("div",{class:"note",text:"예시 학생입니다. 내용을 바꾸면 그대로 선생님 데이터로 저장되고, 필요 없으면 맨 아래에서 삭제하세요."}),
+    s.example && h("div",{class:"note",text:"예시 학생입니다. 내용을 바꾸면 그대로 선생님 데이터로 저장되고, 필요 없으면 상단이나 반 현황표의 × 버튼으로 바로 삭제하세요."}),
 
     sec("지원 정보", apps(s).length > 1 ? `지원 ${apps(s).length}곳 중 ${apps(s).indexOf(s._app)+1}번째` : null,
       h("div",{class:"grid"},
@@ -1040,6 +1150,18 @@ function viewInfo(s){
             h("button",{class:"tiny danger",text:"삭제",onclick:()=>{ delete bank[k]; bankSave(); render(); }})),
           h("div",{class:"muted",text:v.slice(0,120) + (v.length > 120 ? "…" : "")})))) ) : null),
 
+    stepNav(null, "rec", del, appDel)
+  );
+}
+
+// ② 학생부: 나이스 파일 불러오기와 학년별 세특·창체·행발
+function viewRec(s){
+  const shown = ["3","2","1"].concat(hasGrade(s,"0") ? ["0"] : []);
+  const any = shown.some(g => hasGrade(s,g));
+  const cut = [...new Set(recordPlan(s, 16000).filter(x => x.cut.length < x.t.length).map(x => GR_LABEL[x.g]))];
+
+  return h("div",{class:"info"},
+    s.example && h("div",{class:"note",text:"예시 학생의 학생부입니다. 내 학생은 나이스에서 저장한 파일을 아래에 불러오면 학년별로 정리됩니다."}),
     sec("학생부", any ? null : "나이스 파일을 불러오거나 직접 입력하세요",
       viewImport(s),
       h("div",{class:"row"}, h("span",{class:"spacer"}),
@@ -1056,9 +1178,7 @@ function viewInfo(s){
         h("p",{class:"hint",text:"성적·수상·독서·출결까지 파일에서 읽은 그대로입니다. 빠진 내용이 있으면 여기서 복사해 넣으세요. 질문은 세특·창체·행발만 보고 만듭니다."}),
         h("pre",{class:"raw-pre",text:(s.raw || rawKeep[s.id]).slice(0, 60000)})) : null),
 
-    sec("예상질문지 만들기", null,
-      genBar(s),
-      h("div",{class:"row",style:"margin-top:4px"}, h("span",{class:"spacer"}), appDel, del))
+    stepNav("info", "sheet")
   );
 }
 
@@ -1213,42 +1333,231 @@ function rulesSheet(s){
     career:{title: top.length >= 2 ? `${top.join(" · ")}` : (s.dept ? `${s.dept} 관련 (학생부 표현만으로는 좁히기 어렵습니다)` : "표현이 부족합니다"), field: s.dept || "",
       basis, fit:{level:"", note:"학생부에 자주 나온 표현을 센 결과입니다. 진로 판단은 선생님이 확인해 주세요."}, shift:""},
     narrative: ["1","2","3"].map(g => { const p = firstOf(g); return p && `${GR_LABEL[g]} ${short(p.sent, 45)}`; }).filter(Boolean).join(" → "),
-    warnings:["AI 없이 학생부 문장에서 규칙으로 만든 질문지입니다. 근거 문장은 모두 원문 그대로지만, 진로와 답변 뼈대는 일반적인 틀입니다. 지뢰 항목도 용어처럼 보이는 표현만 골랐습니다. 더 정확한 질문지는 claude.ai 앱에서 만드세요."],
+    warnings:["AI 없이 학생부 문장에서 규칙으로 만든 질문지입니다. 근거 문장은 모두 원문 그대로지만, 진로와 답변 뼈대는 일반적인 틀입니다. 지뢰 항목도 용어처럼 보이는 표현만 골랐습니다. 더 정확한 질문지는 앱스크립트(AI)를 연결하거나 claude.ai 앱에서 만드세요."],
     mines, sections,
     closing:`${dept}에서 하고 싶은 공부 한 가지와, 학생부에서 가장 자신 있는 활동 하나를 묶어 한 문장으로 준비하세요.`,
   };
+}
+
+/* ───────── 구글 앱스 스크립트(GAS) AI 연동 ─────────
+   정적 배포(Vercel 등)에서도 구글 앱스 스크립트 웹 앱 URL을 연결하면 Gemini API로 질문지 생성과 모의면접을 수행한다. */
+const GAS_CODE = `// [수시 면접 준비실] 구글 앱스 스크립트 (Gemini AI 연동)
+// 1. https://aistudio.google.com/apikey 에서 무료 Gemini API 키를 발급받아 아래 따옴표 안에 넣으세요.
+// 2. 우측 상단 [배포] -> [새 배포] -> 유형: [웹 앱], 다음 사용자로 실행: [나], 액세스 권한: [모든 사용자]로 배포하세요.
+// 3. 배포 후 나오는 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 면접 준비실 화면에 붙여넣으세요.
+
+const GEMINI_API_KEY = "여기에_GEMINI_API_KEY_붙여넣기";
+const MODEL = "gemini-2.5-flash"; // 필요 시 "gemini-2.0-flash" 등으로 변경 가능
+
+function doPost(e) {
+  try {
+    const req = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    const apiKey = (req.apiKey || PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY") || GEMINI_API_KEY || "").trim();
+    if (!apiKey || apiKey.indexOf("여기에_") !== -1) {
+      return jsonOut({ error: "앱스 스크립트 코드 첫 줄의 GEMINI_API_KEY에 발급받은 키를 넣고 [배포 -> 새 배포] 해 주세요." });
+    }
+    if (req.type === "ping") {
+      return jsonOut({ ok: true, model: MODEL });
+    }
+
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + (req.model || MODEL) + ":generateContent?key=" + encodeURIComponent(apiKey);
+    const contents = Array.isArray(req.turns)
+      ? req.turns.map(function(t) {
+          return { role: t.role === "assistant" ? "model" : "user", parts: [{ text: String(t.content || "") }] };
+        })
+      : [{ role: "user", parts: [{ text: String(req.prompt || "") }] }];
+
+    const payload = {
+      contents: contents,
+      generationConfig: { temperature: 0.3 }
+    };
+    if (req.json) payload.generationConfig.responseMimeType = "application/json";
+
+    const res = UrlFetchApp.fetch(url, {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+
+    const data = JSON.parse(res.getContentText() || "{}");
+    if (res.getResponseCode() !== 200 || data.error) {
+      return jsonOut({ error: (data.error && data.error.message) || ("Gemini 호출 오류 (" + res.getResponseCode() + ")") });
+    }
+    const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+    const text = parts.map(function(p) { return p.text || ""; }).join("");
+    return jsonOut({ ok: true, text: text });
+  } catch (err) {
+    return jsonOut({ error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+function parseLooseJson(text){
+  const raw = String(text || "").trim();
+  const stripped = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  try { return JSON.parse(stripped); } catch {}
+  const first = stripped.indexOf("{"), last = stripped.lastIndexOf("}");
+  if (first >= 0 && last > first){
+    try { return JSON.parse(stripped.slice(first, last + 1)); } catch {}
+  }
+  throw {code:"invalid_json"};
+}
+
+async function callGas(payload, opts){
+  const url = getGasUrl();
+  if (!url) throw {code:"not_granted"};
+  let res;
+  try {
+    res = await fetch(url, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload),
+      redirect:"follow",
+      signal:opts?.signal
+    });
+  } catch(e){
+    if (e?.name === "AbortError" || opts?.signal?.aborted) throw {code:"cancelled"};
+    throw {code:"gas_error", message:"앱스크립트 URL에 연결하지 못했습니다. 배포 시 액세스 권한을 ‘모든 사용자’로 설정했는지 확인해 주세요."};
+  }
+  let data = null;
+  try { data = await res.json(); } catch {
+    throw {code:"gas_error", message:"앱스크립트 응답이 JSON 형식이 아닙니다. 웹 앱 배포 주소(/exec)와 액세스 권한(모든 사용자)을 확인해 주세요."};
+  }
+  if (!res.ok || data?.error){
+    if (/quota|rate|429/i.test(data?.error || "")) throw {code:"rate_limited"};
+    throw {code:"gas_error", message:data?.error || `앱스크립트 오류 (${res.status})`};
+  }
+  const text = String(data?.text || "");
+  if (opts?.onText) opts.onText({text});
+  return {text};
+}
+
+async function getSample(){
+  const claudeSample = await window.claude?.use?.("sample");
+  if (claudeSample) return claudeSample;
+  if (!getGasUrl()) return null;
+  const fn = async (turnsOrPrompt, opts) => {
+    if (Array.isArray(turnsOrPrompt)) return callGas({turns:turnsOrPrompt, json:false}, opts);
+    return callGas({prompt:String(turnsOrPrompt || ""), json:false}, opts);
+  };
+  fn.json = async (prompt, opts) => {
+    const {text} = await callGas({prompt:String(prompt || ""), json:true}, opts);
+    const parsed = parseLooseJson(text);
+    if (parsed && typeof parsed === "object") parsed.engine = "gas";
+    return parsed;
+  };
+  return fn;
+}
+
+function gasPanel(){
+  const cur = getGasUrl();
+  const input = h("input",{type:"url",value:cur,placeholder:"https://script.google.com/macros/s/.../exec",style:"flex:1;min-width:240px"});
+  const status = h("span",{class:"status",text:cur ? "앱스크립트 URL이 저장되어 있습니다." : ""});
+  const setMsg = (t, err) => { status.className = "status" + (err ? " err" : ""); status.textContent = t; };
+  const saveUrl = () => {
+    const v = input.value.trim();
+    if (!v){ setGasUrl(""); gasOpen = false; render(); return; }
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(v)){
+      setMsg("끝이 /exec 로 끝나는 구글 앱스 스크립트 웹 앱 URL을 넣어 주세요.", true);
+      return;
+    }
+    setGasUrl(v);
+    setMsg("앱스크립트 URL을 저장했습니다. 이제 ‘앱스크립트(AI)로 만들기’를 누르세요.");
+    render();
+  };
+  const testUrl = async () => {
+    const v = input.value.trim();
+    if (!v) return setMsg("웹 앱 URL을 먼저 입력해 주세요.", true);
+    setGasUrl(v);
+    setMsg("앱스크립트 연결 확인 중…");
+    try {
+      await callGas({type:"ping"});
+      setMsg("연결 성공! 이제 ‘앱스크립트(AI)로 만들기’로 예상질문지를 생성할 수 있습니다.");
+      render();
+    } catch(e){
+      setMsg(e?.message || "연결에 실패했습니다.", true);
+    }
+  };
+  const copyBtn = h("button",{text:"앱스크립트 코드 복사",onclick:async ()=>{
+    try {
+      await navigator.clipboard.writeText(GAS_CODE);
+      copyBtn.textContent = "복사됨! (script.google.com에 붙여넣으세요)";
+      setTimeout(()=>{ copyBtn.textContent = "앱스크립트 코드 복사"; }, 3000);
+    } catch {
+      setMsg("아래 코드 상자를 열어 직접 복사해 주세요.", true);
+    }
+  }});
+  return h("div",{class:"note",style:"margin-top:10px;display:grid;gap:10px"},
+    h("div",{class:"row"},
+      h("b",{text:"구글 앱스 스크립트(GAS)로 AI 예상질문지·모의면접 연결"}),
+      cur && h("span",{class:"chip green",text:"연결됨"}),
+      h("span",{class:"spacer"}),
+      h("button",{class:"tiny",text:"닫기",onclick:()=>{ gasOpen = false; render(); }})),
+    h("p",{class:"hint",style:"margin:0"},
+      "구글 앱스 스크립트에 무료 Gemini API 키를 넣어 웹 앱으로 배포하면, Vercel 정적 페이지에서도 API 키 노출 없이 AI 예상질문지와 AI 모의면접을 바로 쓸 수 있습니다."),
+    h("div",{class:"row"},
+      input,
+      h("button",{class:"primary",text:"URL 저장",onclick:saveUrl}),
+      h("button",{text:"연결 확인",onclick:testUrl}),
+      cur && h("button",{class:"danger",text:"연결 해제",onclick:()=>{ setGasUrl(""); gasOpen = false; render(); }})),
+    status,
+    h("div",{class:"row"},
+      copyBtn,
+      h("a",{class:"btn",href:"https://aistudio.google.com/apikey",target:"_blank",rel:"noopener",text:"1. Gemini API 키 발급 (무료)"}),
+      h("a",{class:"btn",href:"https://script.google.com/",target:"_blank",rel:"noopener",text:"2. 구글 앱스 스크립트 열기"})),
+    h("details",{class:"raw"},
+      h("summary",{text:"3분 설정 방법 및 앱스크립트 코드 보기"}),
+      h("ol",{style:"margin:8px 0;padding-left:20px;font-size:13.5px;line-height:1.7"},
+        h("li",null,"위 ", h("b",{text:"1. Gemini API 키 발급"}), "에서 무료 API 키를 복사합니다."),
+        h("li",null, h("b",{text:"2. 구글 앱스 스크립트 열기"}), "에서 ", h("b",{text:"새 프로젝트"}), "를 만들고, 기존 코드를 지운 뒤 위 ", h("b",{text:"앱스크립트 코드 복사"}), " 버튼을 눌러 복사한 코드를 붙여넣습니다."),
+        h("li",null,"코드 상단 ", h("code",{text:"GEMINI_API_KEY"}), " 따옴표 안에 발급받은 API 키를 넣고 저장(Ctrl+S)합니다."),
+        h("li",null,"우측 상단 ", h("b",{text:"배포 → 새 배포"}), " → 유형 선택(톱니바퀴): ", h("b",{text:"웹 앱"}), " → 다음 사용자로 실행: ", h("b",{text:"나"}), " → 액세스 권한이 있는 사용자: ", h("b",{text:"모든 사용자"}), "로 배포합니다."),
+        h("li",null,"나온 ", h("b",{text:"웹 앱 URL(https://script.google.com/macros/s/.../exec)"}), "을 복사해 위 입력창에 붙여넣고 ", h("b",{text:"URL 저장"}), "을 누르면 완료됩니다.")),
+      h("pre",{class:"raw-pre",text:GAS_CODE})));
 }
 
 // 왜 안 되는지를 화면에 그대로 적는다 — 주소만 봐도 원인이 드러난다
 const CLAUDE_URL = "https://claude.ai/artifact/GLcqioQhETrREXRpCMQtW4";
 function aiElsewhere(){
   return h("span",{class:"status"}, "AI로 만들려면 ",
+    h("button",{class:"tiny",text:"앱스크립트(AI) 연결",onclick:()=>{ gasOpen = !gasOpen; render(); }}),
+    " 또는 ",
     h("a",{href:CLAUDE_URL,target:"_blank",rel:"noopener",text:"claude.ai 링크"}),
-    "에서 열어 주세요. 여기서는 AI 없는 기능만 돌아갑니다.");
+    "를 이용하세요.");
 }
 function whyNoAI(){
   const host = location.host || "내 컴퓨터 파일";
-  if (!window.claude) return `여기(${host})에는 Claude가 없습니다. claude.ai 앱 링크에서 열거나 ‘AI 없이 만들기’를 쓰세요.`;
-  return `여기(${host})에서 Claude 사용 권한을 받지 못했습니다. 페이지를 새로 고쳐 보고, 그래도 안 되면 알려 주세요. 그동안은 ‘AI 없이 만들기’를 쓰시면 됩니다.`;
+  if (!window.claude) return `여기(${host})에는 AI가 아직 연결되지 않았습니다. ‘앱스크립트(AI) 연결’로 구글 앱스 스크립트 URL을 등록하거나 ‘AI 없이 만들기’를 쓰세요.`;
+  return `여기(${host})에서 AI 사용 권한을 받지 못했습니다. ‘앱스크립트(AI) 연결’이나 ‘AI 없이 만들기’를 쓰시면 됩니다.`;
 }
 const gen = {};
 function genBar(s){
   const g = gen[gkey(s)] || {};
   const run = g.state === "run";
-  return h("div",{class:"row",id:"gen-"+gkey(s)},
-    aiReady !== false && h("button",{class:"primary",disabled:run,text: run ? "만드는 중…" : "Claude로 만들기",onclick:()=>generateSheet(s)}),
-    aiReady !== false && h("button",{disabled:run,text:"전체 분석 (학년별로 나눠서)",title:"학생부가 길어도 잘리지 않게 3학년·2학년·1학년을 따로 분석해 합칩니다. 시간과 사용량이 더 듭니다.",onclick:()=>generateSheetSplit(s)}),
-    h("button",{text:"AI 없이 만들기",title:"학생부 문장에서 규칙으로 질문을 뽑습니다. 돈도 인터넷도 들지 않습니다.",onclick:()=>{
-      const sheet = rulesSheet(s);
-      if (!sheet){ gen[gkey(s)] = {state:"err", msg:"학생부를 먼저 넣어 주세요."}; refreshGen(s); return; }
-      s.sheet = sheet; s.example = false; s.check = [false,false,false,false];
-      gen[gkey(s)] = {state:"done", msg:"규칙으로 만들었습니다."};
-      save(s); tab = "sheet"; render();
-    }}),
-    aiReady === false && !g.msg && aiElsewhere(),
-    run && h("button",{text:"중단",onclick:()=>g.ctl?.abort()}),
-    g.state === "done" && tab !== "sheet" && h("button",{text:"예상질문지 보기 →",onclick:()=>{ tab = "sheet"; render(); }}),
-    h("span",{class:"status"+(g.state==="err"?" err":""),text:g.msg||""}));
+  const gasOn = !aiReady && !!getGasUrl();
+  const aiBtnText = run ? "만드는 중…" : (aiReady ? "Claude로 만들기" : "앱스크립트(AI)로 만들기");
+  return h("div",{id:"gen-"+gkey(s)},
+    h("div",{class:"row"},
+      hasAI() && h("button",{class:"primary",disabled:run,text:aiBtnText,onclick:()=>generateSheet(s)}),
+      hasAI() && h("button",{disabled:run,text:"전체 분석 (학년별로 나눠서)",title:"학생부가 길어도 잘리지 않게 3학년·2학년·1학년을 따로 분석해 합칩니다. 시간과 사용량이 더 듭니다.",onclick:()=>generateSheetSplit(s)}),
+      !hasAI() && h("button",{class:"primary",text:"앱스크립트(AI)로 만들기",title:"구글 앱스 스크립트 웹 앱 URL을 연결해 AI로 예상질문지를 만듭니다.",onclick:()=>{ gasOpen = !gasOpen; render(); }}),
+      h("button",{text:"AI 없이 만들기",title:"학생부 문장에서 규칙으로 질문을 뽑습니다. 돈도 인터넷도 들지 않습니다.",onclick:()=>{
+        const sheet = rulesSheet(s);
+        if (!sheet){ gen[gkey(s)] = {state:"err", msg:"학생부를 먼저 넣어 주세요."}; refreshGen(s); return; }
+        s.sheet = sheet; s.example = false; s.check = [false,false,false,false];
+        gen[gkey(s)] = {state:"done", msg:"규칙으로 만들었습니다."};
+        save(s); tab = "sheet"; render();
+      }}),
+      gasOn && h("button",{text:"앱스크립트 설정",onclick:()=>{ gasOpen = !gasOpen; render(); }}),
+      !hasAI() && !g.msg && aiElsewhere(),
+      run && h("button",{text:"중단",onclick:()=>g.ctl?.abort()}),
+      g.state === "done" && tab !== "sheet" && h("button",{text:"예상질문지 보기 →",onclick:()=>{ tab = "sheet"; render(); }}),
+      h("span",{class:"status"+(g.state==="err"?" err":""),text:g.msg||""})),
+    gasOpen && gasPanel());
 }
 const refreshGen = s => { const el = document.getElementById("gen-"+gkey(s)); if (el) el.replaceWith(genBar(s)); };
 
@@ -1256,10 +1565,9 @@ async function generateSheet(s){
   const g = gen[gkey(s)] = {state:"run", msg:"학생부를 읽는 중… (보통 30초~2분)"};
   const fail = msg => { g.state = "err"; g.msg = msg; refreshGen(s); };
   refreshGen(s);
-  if (!recordText(s).trim()) return fail("학생부·정보 탭에서 학년별 세특·창체·행발을 먼저 넣어 주세요.");
-  const sample = await window.claude?.use?.("sample");
+  if (!recordText(s).trim()) return fail("② 학생부 단계에서 학년별 세특·창체·행발을 먼저 넣어 주세요.");
+  const sample = await getSample();
   if (!sample){ aiReady = false; render(); return fail(whyNoAI()); }
-  aiReady = true;
   g.ctl = new AbortController();
   try {
     const res = await sample.json(sheetPrompt(s), {
@@ -1272,7 +1580,7 @@ async function generateSheet(s){
     g.state = "done"; g.msg = "예상질문지가 준비됐습니다.";
     save(s); render();
   } catch(e){
-    fail(({
+    fail(e?.code === "gas_error" ? e.message : ({
       cancelled:"중단했습니다.", not_granted:"AI 사용이 허용되지 않았습니다.", rate_limited:"사용량 한도에 걸렸습니다. 잠시 후 다시 눌러 주세요.",
       invalid_json:"결과 형식이 깨졌습니다. 다시 눌러 주세요.", prompt_too_large:"학생부가 너무 깁니다. 1학년 기록을 줄이고 다시 시도하세요.",
       refused:"이 입력으로는 작성하지 못했습니다. 학생부 내용을 확인해 주세요."
@@ -1301,9 +1609,8 @@ async function generateSheetSplit(s){
   refreshGen(s);
   const grades = ["3","2","1","0"].filter(x => hasGrade(s,x));
   if (!grades.length) return fail("학생부를 먼저 넣어 주세요.");
-  const sample = await window.claude?.use?.("sample");
+  const sample = await getSample();
   if (!sample){ aiReady = false; render(); return fail(whyNoAI()); }
-  aiReady = true;
   g.ctl = new AbortController();
   const total = grades.length + 1;
   try {
@@ -1321,14 +1628,14 @@ async function generateSheetSplit(s){
     const byArea = [...areas].sort((a,b) => AREA_ORDER.indexOf(a[0]) - AREA_ORDER.indexOf(b[0]));
     g.msg = `진로와 서사를 정리하는 중 (${total}/${total})`; refreshGen(s);
     const fin = await sample.json(finalPrompt(s, mines, byArea), {signal:g.ctl.signal, cache:false});
-    s.sheet = {engine:"claude-split", career:fin.career, narrative:fin.narrative, closing:fin.closing,
+    s.sheet = {engine: aiReady ? "claude-split" : "gas-split", career:fin.career, narrative:fin.narrative, closing:fin.closing,
       warnings:(fin.warnings||[]).concat("학생부를 학년별로 나눠 분석해 합친 질문지입니다. 잘린 기록 없이 전부 반영했습니다."),
       mines, sections: byArea.map(([area,questions]) => ({area, questions}))};
     s.example = false; s.check = [false,false,false,false];
     g.state = "done"; g.msg = `전부 반영해 만들었습니다. 질문 ${byArea.reduce((n,x)=>n+x[1].length,0)}개.`;
     save(s); render();
   } catch(e){
-    fail(e?.code === "cancelled" ? "중단했습니다." : e?.code === "rate_limited" ? "사용량 한도에 걸렸습니다. 잠시 후 다시 눌러 주세요."
+    fail(e?.code === "gas_error" ? e.message : e?.code === "cancelled" ? "중단했습니다." : e?.code === "rate_limited" ? "사용량 한도에 걸렸습니다. 잠시 후 다시 눌러 주세요."
       : e?.code === "invalid_json" ? "결과 형식이 깨졌습니다. 다시 눌러 주세요." : "연결이 끊겼습니다. 다시 눌러 주세요.");
   }
 }
@@ -1410,8 +1717,6 @@ function sheetDocx(s){
 }
 async function exportDocx(s, status){
   const set = (t, err) => { status.className = "status" + (err ? " err" : ""); status.textContent = t; };
-  const dl = await window.claude?.use?.("downloads");
-  if (!dl) return set("이 화면에서는 파일 저장을 쓸 수 없습니다. claude.ai에서 열어 주세요.", true);
   set("파일을 만드는 중…");
   try {
     await loadScript(CDN+"jszip/3.10.1/jszip.min.js");
@@ -1422,8 +1727,17 @@ async function exportDocx(s, status){
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
     zip.folder("word").file("document.xml", sheetDocx(s));
     const blob = await zip.generateAsync({type:"blob"});
-    await dl.save({filename:`${(s.name||"학생").replace(/[\\/:*?"<>|]/g,"")}_면접예상질문지.docx`, data: blob});
-    set("저장했습니다. 한글에서 바로 열립니다.");
+    const filename = `${(s.name||"학생").replace(/[\\/:*?"<>|]/g,"")}_면접예상질문지.docx`;
+    const dl = await window.claude?.use?.("downloads");
+    if (dl){
+      await dl.save({filename, data: blob});
+    } else {
+      const u = URL.createObjectURL(blob);
+      const a = h("a",{href:u,download:filename});
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u), 2000);
+    }
+    set("저장했습니다. 한글이나 워드에서 바로 열립니다.");
   } catch(e){
     set(e?.code === "declined" ? "저장을 취소했습니다." : e?.code === "rate_limited" ? "잠시 후 다시 눌러 주세요." : "파일을 만들지 못했습니다.", e?.code !== "declined");
   }
@@ -1438,8 +1752,8 @@ function viewSheet(s){
         document.querySelectorAll(".sheet details").forEach(d => d.open = true);   // 접힌 답변 뼈대도 같이 찍히게
         print();
       }}),
-      window.claude && h("button",{text:"한글·워드 파일로 저장 (.docx)",onclick:()=>exportDocx(s, dlStatus)}), dlStatus) : null);
-  if (!sh) return h("div",null, bar, h("div",{class:"empty",text:"만드는 길이 두 가지입니다. ‘Claude로 만들기’는 학생부를 읽고 지뢰 항목과 진로까지 판단합니다(claude.ai 앱에서만, 추가 요금 없음). ‘AI 없이 만들기’는 학생부 문장을 그대로 근거로 삼아 규칙으로 질문을 뽑습니다(어디서나, 인터넷도 필요 없음)."}));
+      h("button",{text:"한글·워드 파일로 저장 (.docx)",onclick:()=>exportDocx(s, dlStatus)}), dlStatus) : null);
+  if (!sh) return h("div",null, bar, h("div",{class:"empty",text:"만드는 길이 두 가지입니다. ‘앱스크립트(AI)로 만들기’나 ‘Claude로 만들기’는 학생부를 읽고 지뢰 항목과 진로까지 AI가 분석합니다. ‘AI 없이 만들기’는 학생부 문장을 그대로 근거로 삼아 규칙으로 질문을 뽑습니다(어디서나 즉시 작동)."}));
 
   let n = 0;
   const flags = blindCheck(JSON.stringify(sh));
@@ -1448,10 +1762,11 @@ function viewSheet(s){
   const evs = [...(sh.mines||[]), ...qs].map(x => checkQuote(hay, x.evidence));
   const vc = {ok:0, part:0, miss:0, short:0}; for (const v of evs) vc[v]++;
   const dist = {"3":0,"2":0,"1":0}; for (const q of qs){ const g = srcGrade(q.source); if (g) dist[g]++; }
+  const engineLabel = sh.engine === "rules" ? "규칙으로 만듦 (AI 없음)" : (sh.engine === "gas" || sh.engine === "gas-split") ? "앱스크립트(AI)가 만듦" : "Claude가 만듦";
   return h("div",{class:"sheet"}, bar,
     h("div",{class:"row",style:"margin-bottom:14px"},
       h("span",{class:"muted",text:`${s.univ||""} ${s.dept||""} · ${s.track||""} · 면접일 ${s.date||"미정"} · ${s.itype||""}`}),
-      h("span",{class:"chip "+(sh.engine === "rules" ? "gray" : "acc"),text: sh.engine === "rules" ? "규칙으로 만듦 (AI 없음)" : "Claude가 만듦"})),
+      h("span",{class:"chip "+(sh.engine === "rules" ? "gray" : "acc"),text:engineLabel})),
 
     h("div",{class:"note"+(vc.miss ? " warn" : ""),style:"margin-bottom:14px"},
       h("span",{class:"label",text:"근거 인용 대조"}), " ",
@@ -1510,7 +1825,243 @@ function viewSheet(s){
 }
 
 /* ───────── 모의면접 ───────── */
-let mockCtl = null, askedAt = null;
+let mockCtl = null, askedAt = null, activeMockKey = null, mockPending = null;
+const mockMode = s => !hasAI() ? "rule" : (s.mockMode || (hasAI() ? "ai" : "rule"));
+function syncMockContext(key){
+  if (activeMockKey === key) return;
+  if (cam.stream) camStop();
+  srStop(); hush();
+  mockCtl?.abort();
+  askedAt = null; spokenKey = null; cam.err = ""; activeMockKey = key;
+}
+function beginAnswer(){ hush(); askedAt ||= Date.now(); }
+function answerTimer(){
+  const timer = h("span",{class:"timer",id:"m-timer"});
+  const tick = () => {
+    const secs = askedAt ? Math.max(0, Math.round((Date.now()-askedAt)/1000)) : null;
+    timer.textContent = secs == null ? "답변 시작을 누르거나 입력하면 시간을 잽니다" : `답변 경과 ${secs}초`;
+    timer.classList.toggle("over", secs > 60);
+  };
+  tick(); viewMock._t = setInterval(tick, 1000);
+  return h("div",{class:"row"}, h("button",{text:"답변 시작",disabled:!!askedAt,onclick:()=>{ beginAnswer(); render(); }}), timer);
+}
+
+/* 문답은 지원별 회차로 보관한다. 학생부와 질문지 전체를 매번 복제하지 않는다. */
+const ROUND_CRITERIA = ["질문 이해", "활동 근거", "본인 역할", "배운 점"];
+const roundViews = new Map();
+function roundView(s){
+  const key = gkey(s);
+  if (!roundViews.has(key)) roundViews.set(key, {show:false, selected:null, left:null, right:null});
+  return roundViews.get(key);
+}
+const roundModeLabel = mode => mode === "ai" ? (aiReady ? "Claude 면접관" : "AI 면접관") : "연습 모드";
+const roundDate = value => new Date(value).toLocaleString("ko-KR", {timeZone:"Asia/Seoul", hour12:false});
+const roundLabel = r => `${r.number}회차 · ${roundModeLabel(r.mode)} · ${roundDate(r.savedAt)}`;
+function currentRound(s, mode){
+  const rounds = s.mockRounds ||= {};
+  return rounds[mode] ||= {id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    startedAt:Date.now(), teacher:{strengths:"", improve:"", next:"", criteria:{}}};
+}
+function roundAnswers(round){
+  if (round.mode !== "ai") return round.answers || [];
+  const answers = [];
+  let question = null, area = "";
+  for (const m of round.messages || []){
+    if (m.role === "assistant"){
+      area = m.area || area;
+      question = {q:m.content, area, kind:m.area || !answers.length ? "main" : "tail"};
+    } else if (m.role === "user"){
+      answers.push({...question, q:question?.q || "질문 기록 없음",
+        questionMissing:!question, a:m.content, secs:m.secs, flags:m.flags || []});
+      question = null;
+    }
+  }
+  return answers;
+}
+function roundSnapshot(s, mode){
+  const meta = currentRound(s, mode), p = s.practice;
+  const r = {...meta, mode, savedAt:Date.now(), teacher:meta.teacher};
+  if (mode === "ai"){
+    r.messages = s.chat || [];
+    r.draft = s.mockDraft ? {q:r.messages.at(-1)?.role === "assistant" ? r.messages.at(-1).content : "", text:s.mockDraft} : null;
+  } else {
+    const qs = practiceQs(s);
+    r.questionCount = qs.length; r.completed = !!p && p.i >= qs.length;
+    r.answers = (p?.log || []).flatMap(entry => {
+      if (!entry) return [];
+      const {tail, ...main} = entry;
+      const q = qs.find(x => x.q === entry.q) || {};
+      return [{...main, area:main.area || q.area || "", evidence:main.evidence ?? q.evidence, source:main.source ?? q.source, kind:"main"},
+        ...(tail ? [{...tail, area:main.area || q.area || "", kind:"tail", parentQ:entry.q}] : [])];
+    });
+    r.draft = p?.draft ? {q:p.stage === "tail" ? qs[p.i]?.tails?.[0] || "" : qs[p.i]?.q || "", text:p.draft} : null;
+  }
+  return structuredClone(r);
+}
+function hasRoundWork(round){
+  return roundAnswers(round).length > 0 || !!round.messages?.length || !!round.draft?.text
+    || [round.teacher.strengths, round.teacher.improve, round.teacher.next].some(x => x?.trim())
+    || Object.values(round.teacher.criteria || {}).some(x => x !== "미확인");
+}
+function roundStatus(text, error = false){
+  const el = $("#round-status");
+  if (el){ el.textContent = text; el.className = "status"+(error ? " err" : ""); }
+}
+function archiveRound(s, mode){
+  if (mockPending) return;
+  const snapshot = roundSnapshot(s, mode);
+  if (!hasRoundWork(snapshot)){ roundStatus("아직 저장할 문답이나 교사 기록이 없습니다."); return; }
+  snapshot.number = Math.max(s.mockRoundSeq || 0, ...(s.mockHistory || []).map(r => r.number || 0)) + 1;
+  const history = [...(s.mockHistory || []), snapshot];
+  // 클라우드 문서 한도를 넘는 회차를 추가한 뒤 현재 답변을 지우지 않도록 먼저 검사한다.
+  const candidate = structuredClone(raw(s));
+  const app = candidate.apps.find(a => a.id === s._app.id);
+  Object.assign(app, {mockHistory:history, mockRoundSeq:snapshot.number, mockRounds:{...(s.mockRounds || {}), [mode]:null}});
+  candidate.dirty = true; candidate.updatedAt = Date.now();
+  if (mode === "ai"){ app.chat = []; app.mockDraft = ""; } else app.practice = null;
+  if (col && sizeOf(trimForSave(candidate)) > LIMIT){
+    roundStatus("저장 공간이 부족합니다. 회차 기록에서 필요 없는 회차를 삭제한 뒤 다시 저장해 주세요. 현재 문답은 그대로 있습니다.", true); return;
+  }
+  const previous = {mockHistory:s.mockHistory, mockRoundSeq:s.mockRoundSeq, mockRounds:s.mockRounds,
+    practice:s.practice, chat:s.chat, mockDraft:s.mockDraft};
+  s.mockHistory = history; s.mockRoundSeq = snapshot.number;
+  s.mockRounds = {...(s.mockRounds || {}), [mode]:null};
+  if (mode === "ai"){ s.chat = []; s.mockDraft = ""; } else s.practice = null;
+  if (!save(s)){
+    Object.assign(s, previous);
+    roundStatus("회차를 저장하지 못했습니다. 현재 문답을 유지했습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.", true); return;
+  }
+  srStop(); hush(); askedAt = null; spokenKey = null;
+  Object.assign(roundView(s), {show:true, selected:snapshot.id, right:snapshot.id});
+  render();
+}
+function teacherRecord(s, round, current = false){
+  const teacher = round.teacher ||= {strengths:"", improve:"", next:"", criteria:{}};
+  teacher.criteria ||= {};
+  const textField = (key, label, placeholder) => h("label",{class:"f"}, label,
+    h("textarea",{id:"teacher-"+key,rows:2,value:teacher[key] || "",placeholder,
+      oninput:e=>{ teacher[key] = e.target.value; save(s); refreshRoundComparison(s); }}));
+  const criteria = ROUND_CRITERIA.map(label => {
+    const selected = teacher.criteria[label] || "미확인";
+    return h("label",{class:"f"}, label,
+      h("select",{"aria-label":label,onchange:e=>{ teacher.criteria[label] = e.target.value; save(s); refreshRoundComparison(s); }},
+        ["미확인", "확인됨", "보완 필요"].map(value => h("option",{value,selected:value === selected,text:value}))));
+  });
+  return h("details",{class:"raw",open:!current}, h("summary",{text:current ? "이번 회차 교사 기록 (자동 저장)" : "교사 기록 (자동 저장)"}),
+    h("div",{style:"display:grid;gap:12px;margin-top:12px"},
+      h("div",{class:"round-grid"}, criteria),
+      textField("strengths", "잘한 점", "학생이 실제로 말한 표현이나 구체적인 행동을 기록하세요."),
+      textField("improve", "보완점", "빠진 설명과 고쳐 말할 방향을 적으세요."),
+      textField("next", "다음 과제", "다음 면접 전에 준비할 질문·개념·활동을 적으세요.")));
+}
+function roundControl(s, mode){
+  currentRound(s, mode);
+  return h("div",{class:"note"},
+    h("div",{class:"row"}, h("b",{text:"이번 회차 · "+roundModeLabel(mode)}), h("span",{class:"spacer"}),
+      h("button",{text:"회차 저장하고 새로 시작",disabled:!!mockPending,onclick:()=>archiveRound(s, mode)})),
+    h("p",{class:"hint",text:"현재 문답·미제출 초안·교사 기록을 회차로 보관합니다. 저장 후 ‘연습 계속하기’로 새 회차를 시작할 수 있습니다."}),
+    h("span",{id:"round-status",class:"status",role:"status"}));
+}
+function recordedAnswer(answer){
+  return h("div",{class:"round-card"},
+    h("div",{class:"label",text:answer.kind === "tail" ? "꼬리질문" : answer.area || "기본 질문"}),
+    h("p",{text:answer.q}),
+    answer.skipped ? h("p",{class:"muted",text:"건너뛴 질문"})
+      : Array.isArray(answer.notes) ? practiceFeedback({}, answer)
+      : h("div",null, h("p",{class:"round-answer",text:answer.a}),
+        h("p",{class:"hint",text:`${answer.a.length}자 · 경과 ${answer.secs == null ? "미측정" : answer.secs+"초"}`})),
+    answer.evidence && h("p",{class:"hint",text:"학생부 근거: "+answer.evidence}),
+    answer.flags?.length ? h("p",{class:"hint",text:"블라인드 확인: "+answer.flags.join(", ")}) : null);
+}
+function comparisonEntries(round){
+  const counts = new Map();
+  return roundAnswers(round).map((answer, i) => {
+    const norm = text => String(text || "").replace(/\s+/g, " ").trim();
+    const base = answer.questionMissing ? round.id+"|"+i : JSON.stringify([norm(answer.q), norm(answer.parentQ)]);
+    const occurrence = counts.get(base) || 0; counts.set(base, occurrence + 1);
+    return {key:base+"|"+occurrence, answer};
+  });
+}
+function compareRounds(left, right){
+  const l = comparisonEntries(left), r = comparisonEntries(right);
+  const lm = new Map(l.map(x => [x.key, x.answer])), rm = new Map(r.map(x => [x.key, x.answer]));
+  const keys = [...new Set([...lm.keys(), ...rm.keys()])];
+  const common = keys.filter(key => lm.has(key) && rm.has(key)).length;
+  const cell = (round, answer) => h("div",{class:"round-card"},
+    h("b",{text:round.number+"회차"}),
+    h("p",{class:"round-answer",text:!answer ? "이 회차에는 같은 문구의 질문이 없습니다." : answer.skipped ? "건너뛴 질문" : answer.a}),
+    answer && !answer.skipped && h("p",{class:"hint",text:`${answer.a.length}자 · 경과 ${answer.secs == null ? "미측정" : answer.secs+"초"}`}));
+  const teacherCell = round => h("div",{class:"round-card"},
+    h("b",{text:round.number+"회차 교사 기록"}),
+    ROUND_CRITERIA.map(label => h("p",{class:"hint",text:label+": "+(round.teacher?.criteria?.[label] || "미확인")})),
+    [["strengths","잘한 점"],["improve","보완점"],["next","다음 과제"]].map(([key,label]) =>
+      h("p",{class:"round-answer",text:label+": "+(round.teacher?.[key] || "미기록")})));
+  return h("div",null,
+    h("p",{class:"hint",text:`같은 질문 문구 ${common}개를 나란히 놓았습니다. 질문이 달라진 문항은 한쪽 답변만 표시합니다. 글자 수와 경과 시간은 내용의 우열을 뜻하지 않습니다.`}),
+    h("div",{class:"round-grid"}, teacherCell(left), teacherCell(right)),
+    ...keys.map(key => h("div",{class:"round-entry"},
+      h("p",null, h("b",{text:(lm.get(key) || rm.get(key)).q})),
+      h("div",{class:"round-grid"}, cell(left, lm.get(key)), cell(right, rm.get(key)))))
+  );
+}
+function roundComparison(s){
+  const history = s.mockHistory || [], ui = roundView(s);
+  if (history.length < 2) return null;
+  const left = history.find(r => r.id === ui.left) || history.at(-2);
+  const right = history.find(r => r.id === ui.right) || history.at(-1);
+  return h("div",{id:"round-comparison"}, left.id === right.id
+    ? h("p",{class:"hint",text:"서로 다른 두 회차를 선택해 주세요."}) : compareRounds(left, right));
+}
+function refreshRoundComparison(s){
+  const el = $("#round-comparison");
+  if (el){ const comparison = roundComparison(s); if (comparison) el.replaceWith(comparison); }
+}
+function viewRoundHistory(s){
+  const history = s.mockHistory || [], ui = roundView(s);
+  const back = h("button",{class:"primary",text:"연습 계속하기",onclick:()=>{ ui.show = false; render(); }});
+  if (!history.length) return h("div",{style:"display:grid;gap:12px"},
+    h("p",{class:"note",text:"아직 저장한 회차가 없습니다. 면접 연습 중 ‘회차 저장하고 새로 시작’을 누르면 문답과 교사 기록을 보관합니다."}), back);
+  const selected = history.find(r => r.id === ui.selected) || history.at(-1);
+  ui.selected = selected.id;
+  const picker = (id, value, onChange) => h("select",{id,onchange:e=>{ onChange(e.target.value); render(); }},
+    [...history].reverse().map(r => h("option",{value:r.id,selected:r.id === value,text:roundLabel(r)})));
+  const answers = roundAnswers(selected);
+  const answered = answers.filter(a => !a.skipped).length, skipped = answers.filter(a => a.skipped).length;
+  let armed = false;
+  const remove = h("button",{class:"danger",text:"이 회차 삭제",onclick:()=>{
+    if (!armed){ armed = true; remove.textContent = "이 회차 삭제 확인"; return; }
+    const previous = s.mockHistory;
+    s.mockHistory = history.filter(r => r.id !== selected.id);
+    if (!save(s)){ s.mockHistory = previous; roundStatus("삭제 내용을 저장하지 못했습니다. 회차 기록을 유지했습니다.", true); return; }
+    ui.selected = null; render();
+  }});
+  const left = history.find(r => r.id === ui.left) || history.at(-2);
+  const right = history.find(r => r.id === ui.right) || history.at(-1);
+  return h("div",{style:"display:grid;gap:16px"},
+    h("h3",{text:"회차 기록·교사 메모"}),
+    h("label",{class:"f",for:"round-select"}, "확인할 회차", picker("round-select", selected.id, id=>ui.selected=id)),
+    h("div",{class:"note"},
+      h("b",{text:roundLabel(selected)}),
+      h("p",{text:`답변 ${answered}개 · 건너뛴 질문 ${skipped}개${selected.draft ? " · 미제출 초안 있음" : ""}`}),
+      h("p",{class:"hint",text:`시작 ${roundDate(selected.startedAt)} / 저장 ${roundDate(selected.savedAt)}`}),
+      selected.mode === "rule" && h("p",{class:"hint",text:selected.completed ? "전체 질문 진행 완료" : "진행 중 저장한 회차"})),
+    teacherRecord(s, selected),
+    h("details",{class:"raw"}, h("summary",{text:"이 회차 질문·답변·자동 점검"}),
+      h("div",{style:"display:grid;gap:12px;margin-top:12px"}, answers.map(recordedAnswer)),
+      selected.draft && h("div",{class:"round-card"}, h("b",{text:"미제출 초안"}),
+        h("p",{text:selected.draft.q}), h("p",{class:"round-answer",text:selected.draft.text}))),
+    selected.mode === "ai" && h("details",{class:"raw"}, h("summary",{text:"면접관 피드백을 포함한 전체 대화"}),
+      h("div",{class:"chat",style:"margin-top:12px"}, (selected.messages || []).map(m =>
+        h("div",{class:"msg "+(m.role === "user" ? "me" : m.content.includes("[피드백]") ? "fb" : "them"),text:m.content})))),
+    history.length >= 2 ? h("section",{class:"sec"}, h("h3",{text:"두 회차 비교"}),
+      h("div",{class:"round-grid"},
+        h("label",{class:"f",for:"round-left"}, "앞 회차", picker("round-left", left.id, id=>ui.left=id)),
+        h("label",{class:"f",for:"round-right"}, "뒤 회차", picker("round-right", right.id, id=>ui.right=id))),
+      roundComparison(s))
+      : h("p",{class:"hint",text:"회차를 두 개 이상 저장하면 같은 질문의 답변과 교사 기록을 비교할 수 있습니다."}),
+    h("div",{class:"row"}, back, h("span",{class:"spacer"}), remove),
+    h("span",{id:"round-status",class:"status",role:"status"}));
+}
 /* 계열별 면접 경향 — 대학마다 다르지만 계열은 전국이 대체로 비슷하다.
    특정 대학의 실제 방식은 담임이 확인해 '면접 방식' 칸에 적은 것이 우선한다. */
 const FIELDS = [
@@ -1582,58 +2133,69 @@ ${uinfo ? `\n[이 대학·전형의 면접 방식] 아래는 담임이 확인한
 ${recordText(s, budget)}`;
 }
 
-async function sendMock(s, text, ui){
-  const sample = await window.claude?.use?.("sample");
-  if (!sample){ aiReady = false; ui.status.className="status err"; ui.status.textContent = whyNoAI(); return; }
-  s.chat ||= [];
-  if (text){
-    const secs = askedAt ? Math.round((Date.now()-askedAt)/1000) : null;
-    s.chat.push({role:"user", content:text, secs, flags:blindCheck(text).map(f=>f.label+" ‘"+f.match+"’")});
-  }
-  save(s); render();
-  // 한 번에 보낼 수 있는 양(약 2만 자)을 넘기지 않게 학생부를 줄이고, 오래된 문답부터 버린다
-  let budget = 9000;
-  let turns = [], size = 0;
-  for (let i = 0; i < 4; i++){
-    const rules = mockRules(s, budget);
-    const chat = s.chat.slice(-30).map(m => ({role:m.role, content:m.content}));
-    while (chat.length && rules.length + chat.reduce((n,m)=>n+m.content.length,0) > 19000) chat.shift();
-    turns = [{role:"user", content:rules}, ...chat];
-    size = turns.reduce((n,m)=>n+m.content.length,0);
-    if (size <= 19000) break;
-    budget = Math.floor(budget * 0.6);
-  }
-  if (turns.at(-1).role !== "user") turns.push({role:"user", content:"계속 진행해 주세요."});
-  if (turns.length === 1) turns.push({role:"user", content:"면접을 시작해 주세요."});
-  mockCtl = new AbortController();
-  const live = h("div",{class:"msg them",text:"…"});
-  $("#chat").append(live); $("#chat").scrollTop = 1e9;
-  $("#m-send").disabled = true; $("#m-stop").hidden = false;
+async function sendMock(s, text){
+  if (mockPending) return;
+  const context = activeMockKey, ctl = new AbortController();
+  const secs = askedAt ? Math.round((Date.now()-askedAt)/1000) : null;
+  mockCtl = ctl; mockPending = {key:gkey(s)};
+  srStop(); hush(); render();
+  let error = null;
   try {
-    const {text:reply} = await sample(turns, {cache:false, signal:mockCtl.signal,
-      onText:({text})=>{ live.textContent = text.replace(Q_TAG, " "); $("#chat").scrollTop = 1e9; }});
+    const sample = await getSample();
+    if (ctl.signal.aborted) throw {code:"cancelled"};
+    if (!sample){ aiReady = false; throw {code:"not_granted"}; }
+    s.chat ||= [];
+    if (text){
+      s.chat.push({role:"user", content:text, secs, flags:blindCheck(text).map(f=>f.label+" ‘"+f.match+"’")});
+      s.mockDraft = "";
+    }
+    askedAt = null; save(s); render();
+    // 한 번에 보낼 수 있는 양(약 2만 자)을 넘기지 않게 학생부를 줄이고, 오래된 문답부터 버린다
+    let budget = 9000;
+    let turns = [], size = 0;
+    for (let i = 0; i < 4; i++){
+      const rules = mockRules(s, budget);
+      const chat = s.chat.slice(-30).map(m => ({role:m.role, content:m.content}));
+      while (chat.length && rules.length + chat.reduce((n,m)=>n+m.content.length,0) > 19000) chat.shift();
+      turns = [{role:"user", content:rules}, ...chat];
+      size = turns.reduce((n,m)=>n+m.content.length,0);
+      if (size <= 19000) break;
+      budget = Math.floor(budget * 0.6);
+    }
+    if (turns.at(-1).role !== "user") turns.push({role:"user", content:"계속 진행해 주세요."});
+    if (turns.length === 1) turns.push({role:"user", content:"면접을 시작해 주세요."});
+    const live = h("div",{class:"msg them",text:"…"});
+    $("#chat")?.append(live);
+    const {text:reply} = await sample(turns, {cache:false, signal:ctl.signal,
+      onText:({text})=>{
+        if (ctl.signal.aborted || activeMockKey !== context) return;
+        live.textContent = text.replace(Q_TAG, " ");
+        const chat = $("#chat"); if (chat) chat.scrollTop = 1e9;
+      }});
+    if (ctl.signal.aborted) throw {code:"cancelled"};
     const {clean, area:asked} = readTag(reply);
+    if (!clean) throw {code:"empty_completion"};
     s.chat.push({role:"assistant", content:clean, area:asked || undefined});
-    askedAt = Date.now();
     save(s);
   } catch(e){
-    if (e?.text) s.chat.push({role:"assistant", content:e.text + " (중단됨)"});
-    const st = $("#m-status");
-    render();
-    if (e?.code !== "cancelled"){
-      const el = $("#m-status");
-      if (el){ el.className = "status err"; el.textContent = ({
+    error = e;
+  } finally {
+    mockPending = null; mockCtl = null; render();
+  }
+  if (activeMockKey === context && error){
+    const el = $("#m-status");
+    if (el){ el.className = "status err"; el.textContent = error?.code === "cancelled" || ctl.signal.aborted
+      ? "중단했습니다. ‘응답 다시 받기’를 누르면 제출한 답변에 이어서 진행합니다."
+      : error?.code === "gas_error" ? error.message
+      : ({
         rate_limited:"사용량 한도에 걸렸습니다. 잠시 후 다시 보내 주세요.",
         not_granted:"AI 사용이 허용되지 않았습니다.",
         prompt_too_large:"보낼 내용이 너무 깁니다. ‘처음부터’로 기록을 지우고 다시 시작해 주세요.",
         refused:"이 내용으로는 답하지 못했습니다. 답변 표현을 바꿔 보세요.",
         empty_completion:"답이 비어 돌아왔습니다. 다시 보내 주세요.",
         session_expired:"로그인이 풀렸습니다. 새로 고친 뒤 다시 보내 주세요.",
-      })[e?.code] || `보내지 못했습니다 (${e?.code || "원인 불명"}). 다시 보내 주세요.`; }
-    }
-    return;
+      })[error?.code] || `응답을 받지 못했습니다 (${error?.code || "원인 불명"}). 다시 시도해 주세요.`; }
   }
-  render();
 }
 
 /* ───────── 연습 모드: AI 없이 도는 모의면접 ─────────
@@ -1642,28 +2204,30 @@ const FILLER = /(음{2,}|어{2,}|그냥|약간|뭐랄까|좀)/g;
 const practiceQs = s => (s.sheet?.sections||[]).flatMap(sec => (sec.questions||[]).map(q => ({...q, area:sec.area})));
 function answerNotes(q, text, secs){
   const n = [], len = text.trim().length;
-  if (len < 80) n.push(["warn", `${len}자로 짧습니다. 결론 → 근거 활동 → 배운 점 순서로 150자 안팎을 채워 보세요.`]);
-  else if (len > 320) n.push(["warn", `${len}자로 깁니다. 말하면 60초를 넘기니 근거 활동을 하나만 남기세요.`]);
-  else n.push(["ok", `${len}자, 말하면 40~60초로 알맞습니다.`]);
-  if (secs != null && secs > 90) n.push(["warn", `답변을 시작하기까지 ${secs}초 걸렸습니다. 실제 면접에서는 생각할 시간이 짧습니다.`]);
+  if (len < 80) n.push(["warn", `${len}자입니다. 질문에 충분히 답했는지 확인하고, 필요하면 근거 활동과 배운 점을 보태세요.`]);
+  else if (len > 320) n.push(["warn", `${len}자입니다. 핵심이 흐려지지 않도록 결론과 근거 활동 하나로 줄여 보세요.`]);
+  else n.push(["ok", `${len}자입니다. 결론 → 근거 활동 → 배운 점의 순서인지 읽어 보세요.`]);
+  if (secs != null) n.push([secs > 60 ? "warn" : "ok", `입력·생각 시간을 포함한 경과 ${secs}초입니다.${secs > 60 ? " 결론을 먼저 말하고 근거를 간추려 다시 연습해 보세요." : " 실제 발화 시간과는 다를 수 있습니다."}`]);
   const hit = (q.keywords||[]).filter(k => k && text.includes(k));
-  if (hit.length) n.push(["ok", `학생부 활동(${hit.join(", ")})을 근거로 댔습니다.`]);
-  else n.push(["warn", `학생부 근거가 보이지 않습니다. ${(q.keywords||[]).filter(Boolean).slice(0,2).join(", ") || "해당 활동"}을(를) 직접 말하세요.`]);
+  if (hit.length) n.push(["ok", `질문 키워드 일치: ${hit.join(", ")}. 활동과의 연결과 설명의 정확성은 직접 확인해 주세요.`]);
+  else if ((q.keywords||[]).some(Boolean)) n.push(["warn", `질문 키워드(${q.keywords.filter(Boolean).slice(0,2).join(", ")})가 그대로 나오지 않았습니다. 다른 표현으로 근거 활동을 설명했는지 확인해 주세요.`]);
+  else n.push(["info", "비교할 키워드가 없습니다. 학생부의 어떤 활동을 근거로 답했는지 직접 확인해 주세요."]);
   const first = text.trim().split(/(?<=[.!?])\s/)[0] || "";
   if (first.length > 70) n.push(["warn", "첫 문장이 깁니다. 결론을 한 문장으로 먼저 말하고 근거를 뒤에 붙이세요."]);
   const f = (text.match(FILLER)||[]).length;
   if (f >= 3) n.push(["warn", `군말이 ${f}번 나옵니다. 빼고 다시 말해 보세요.`]);
-  for (const b of blindCheck(text)) n.push(["blind", `블라인드 위반 — ${b.label} ‘${b.match}’`]);
+  for (const b of blindCheck(text)) n.push(["blind", `블라인드 확인 필요 — ${b.label} ‘${b.match}’`]);
   return n;
 }
 /* ───────── 카메라 연습 ─────────
    얼굴을 보며 연습하고, 동의를 받은 뒤에만 녹화한다. 영상은 이 컴퓨터 밖으로 나가지 않는다.
    표정·시선 분석이나 점수 매기기는 하지 않는다 — 기계가 사람 얼굴을 채점할 일이 아니다. */
 const cam = {stream:null, consent:false, rec:null, chunks:[], url:null, listening:false, sr:null, err:""};
-let voiceOn = true, spokenKey = null;                // voiceOn: 질문을 읽어 줄지 / spokenKey: 같은 질문을 두 번 읽지 않게
+let voiceOn = true, spokenKey = null, speechTimer = null;
 function speak(text){
   const sy = window.speechSynthesis;
   if (!sy || !text) return;
+  srStop();                                        // 면접관의 음성을 학생 답변으로 받아쓰지 않는다
   sy.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const ko = sy.getVoices().find(v => /^ko/i.test(v.lang));
@@ -1671,7 +2235,18 @@ function speak(text){
   u.lang = "ko-KR"; u.rate = 0.95;
   sy.speak(u);
 }
-function hush(){ try { window.speechSynthesis?.cancel(); } catch {} }
+function hush(){ clearTimeout(speechTimer); try { window.speechSynthesis?.cancel(); } catch {} }
+function voicePanel(text, key){
+  if (!window.speechSynthesis) return null;
+  if (voiceOn && spokenKey !== key){
+    hush(); spokenKey = key;
+    const context = activeMockKey;
+    speechTimer = setTimeout(() => { if (activeMockKey === context && !cam.listening && !askedAt) speak(text); }, 150);
+  }
+  return h("div",{class:"row"},
+    h("button",{text:"면접관 다시 듣기",onclick:()=>{ srStop(); speak(text); render(); }}),
+    h("button",{text:voiceOn ? "자동 읽기 끄기" : "자동 읽기 켜기",onclick:()=>{ voiceOn = !voiceOn; if (!voiceOn) hush(); else spokenKey = null; render(); }}));
+}
 let camVideo = null;                                 // 한 번 만들어 계속 쓴다 (다시 그려도 카메라가 꺼지지 않게)
 
 async function camStart(){
@@ -1703,28 +2278,50 @@ function recStart(){
   cam.rec.start();
   render();
 }
-function srStop(){ cam.listening = false; try { cam.sr?.stop(); } catch {} cam.sr = null; }
+function srStop(){
+  const r = cam.sr; cam.listening = false; cam.sr = null;
+  if (r){ r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch {} }
+}
 function srToggle(inputId){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;
   if (cam.listening){ srStop(); render(); return; }
+  beginAnswer(); cam.err = "";
   const r = new SR();
   r.lang = "ko-KR"; r.continuous = true; r.interimResults = false;
   r.onresult = e => {                                // 받아쓴 말을 답변 칸에 이어 붙인다
+    if (cam.sr !== r) return;
     const box = $(inputId); if (!box) return;
     for (let i = e.resultIndex; i < e.results.length; i++)
       if (e.results[i].isFinal) box.value += (box.value && !/\s$/.test(box.value) ? " " : "") + e.results[i][0].transcript.trim();
     box.dispatchEvent(new Event("input"));
   };
-  r.onend = () => { if (cam.listening){ try { r.start(); } catch {} } };   // 크롬은 조용하면 멈춘다 — 다시 켠다
-  r.onerror = e => { if (e.error === "not-allowed"){ cam.err = "마이크를 쓸 수 없습니다. 브라우저에서 허용해 주세요."; srStop(); render(); } };
+  r.onend = () => { if (cam.sr === r && cam.listening){ srStop(); render(); } };
+  r.onerror = e => {
+    if (cam.sr !== r) return;
+    cam.err = ({"not-allowed":"마이크 사용이 허용되지 않았습니다. 브라우저의 마이크 권한을 확인해 주세요.",
+      "audio-capture":"마이크를 찾지 못했습니다. 연결을 확인해 주세요.",
+      "network":"음성 인식 서비스에 연결하지 못했습니다. 입력한 답변은 그대로 남아 있습니다.",
+      "no-speech":"음성이 감지되지 않았습니다. 말로 답하기를 눌러 다시 시작할 수 있습니다."})[e.error] || "받아쓰기가 멈췄습니다. 다시 시작하거나 글로 답해 주세요.";
+    srStop(); render();
+  };
   cam.sr = r; cam.listening = true;
-  try { r.start(); } catch {}
+  try { r.start(); } catch { cam.err = "받아쓰기를 시작하지 못했습니다. 다시 누르거나 글로 답해 주세요."; srStop(); }
   render();
 }
 
-function camPanel(inputId){
+function dictationPanel(inputId){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  return h("div",null,
+    h("div",{class:"row"}, SR
+      ? h("button",{class:cam.listening ? "primary" : "",text:cam.listening ? "받아쓰기 멈추기" : "말로 답하기",onclick:()=>srToggle(inputId)})
+      : h("span",{class:"muted",text:"이 브라우저는 받아쓰기를 지원하지 않습니다. 글로 답할 수 있습니다."}),
+      cam.listening && h("span",{class:"chip acc",role:"status",text:"듣는 중 · 답변 칸에 받아쓰고 있습니다"})),
+    cam.err && h("p",{class:"status err",role:"status",text:cam.err}),
+    SR && h("p",{class:"hint",text:"카메라 없이도 사용할 수 있습니다. 받아쓰기는 브라우저의 음성 인식 서비스를 이용하며, 음성이 서비스 제공자에게 전송될 수 있습니다. 제출 전에 인식된 내용을 확인해 주세요."}));
+}
+
+function camPanel(){
   const recording = cam.rec?.state === "recording";
 
   if (!cam.consent) return h("details",{class:"raw"},
@@ -1732,7 +2329,7 @@ function camPanel(inputId){
     h("div",{class:"note"},
       h("p",{style:"margin:0 0 8px"}, h("b",null,"녹화하기 전에 학생과 보호자의 동의를 받으세요.")),
       h("ul",{style:"margin:0 0 10px;padding-left:18px"},
-        h("li",null,"영상과 소리는 ", h("b",null,"이 컴퓨터 안에만"), " 있습니다. 어디에도 올라가지 않습니다."),
+        h("li",null,"녹화한 영상과 소리는 ", h("b",null,"이 컴퓨터 안에만"), " 있습니다. 어디에도 올라가지 않습니다."),
         h("li",null,"'영상 저장'을 누르지 않으면 창을 닫는 순간 사라집니다."),
         h("li",null,"표정이나 시선을 분석하지 않고, 점수도 매기지 않습니다."),
         h("li",null,"카메라 없이 글로만 연습해도 됩니다.")),
@@ -1748,9 +2345,7 @@ function camPanel(inputId){
       cam.stream && (recording
         ? h("button",{class:"danger",text:"녹화 정지",onclick:()=>cam.rec.stop()})
         : h("button",{text:"녹화 시작",onclick:recStart})),
-      recording ? h("span",{class:"chip red",text:"● 녹화 중"}) : null,
-      SR ? h("button",{class: cam.listening ? "primary" : "", text: cam.listening ? "듣는 중 — 멈추기" : "말로 답하기",onclick:()=>srToggle(inputId)})
-         : h("span",{class:"muted",text:"받아쓰기는 크롬·엣지에서만 됩니다"})),
+      recording ? h("span",{class:"chip red",text:"● 녹화 중"}) : null),
     cam.url ? h("div",{class:"row"},
       h("video",{class:"cam",controls:true,src:cam.url}),
       h("div",{style:"display:grid;gap:6px"},
@@ -1764,117 +2359,144 @@ function viewPractice(s){
   if (!qs.length) return h("div",{class:"note",text:"연습 모드는 예상질문지의 질문을 씁니다. 질문지 탭에서 먼저 만들어 주세요. 'AI 없이 만들기'로도 됩니다."});
   const p = s.practice ||= {i:0, stage:"q", log:[]};
   if (p.i >= qs.length) return h("div",{style:"display:grid;gap:12px"},
-    h("div",{class:"note",text:`질문 ${qs.length}개를 모두 마쳤습니다.`}),
+    h("div",{class:"note",text:`질문 ${qs.length}개의 연습을 마쳤습니다.`}),
     practiceSummary(s, qs),
-    h("button",{class:"primary",text:"처음부터 다시",onclick:()=>{ s.practice = {i:0, stage:"q", log:[]}; save(s); render(); }}));
+    h("button",{class:"primary",text:"회차 저장하고 다시 연습",onclick:()=>archiveRound(s, "rule")}));
 
   const q = qs[p.i], rec = p.log[p.i];
-  askedAt ||= Date.now();
-  const box = h("textarea",{id:"p-input",rows:4,placeholder:"학생이 말한 답을 적거나, 학생이 직접 입력하게 하세요."});
-  const cnt = h("span",{class:"muted",text:"0자"});
+  const tail = p.stage === "tail" || p.stage === "tailFeedback";
+  const feedback = p.stage === "feedback" || p.stage === "tailFeedback";
+  const currentQ = tail ? {...q, q:q.tails?.[0] || q.q, skeleton:"", baseline:"", avoid:""} : q;
+  const currentRec = tail ? rec?.tail : rec;
+  const box = h("textarea",{id:"p-input",rows:4,value:p.draft || "",placeholder:"말로 답하거나 글로 입력하세요. Ctrl+Enter로 제출합니다."});
+  const cnt = h("span",{class:"muted",text:box.value.length+"자"});
   const flags = h("div",{class:"flags"});
-  box.oninput = () => {
+  const update = () => {
     cnt.textContent = box.value.length + "자";
-    flags.replaceChildren(...blindCheck(box.value).map(f => h("span",{class:"chip red",text:"블라인드: "+f.label+" ‘"+f.match+"’"})));
+    flags.replaceChildren(...blindCheck(box.value).map(f => h("span",{class:"chip red",text:"블라인드 확인: "+f.label+" ‘"+f.match+"’"})));
   };
+  box.oninput = () => {
+    beginAnswer(); p.draft = box.value; save(s); update();
+  };
+  update();
   const submit = () => {
     const t = box.value.trim(); if (!t) return;
     const secs = askedAt ? Math.round((Date.now()-askedAt)/1000) : null;
-    p.log[p.i] = {q:q.q, a:t, secs, notes:answerNotes(q, t, secs)};
-    p.stage = "feedback"; askedAt = null; save(s); render();
+    const entry = {q:currentQ.q, a:t, secs, area:q.area, evidence:q.evidence, source:q.source,
+      notes:answerNotes(currentQ, t, secs), attempts:currentRec?.attempts || []};
+    if (tail) rec.tail = entry; else p.log[p.i] = entry;
+    p.stage = tail ? "tailFeedback" : "feedback";
+    p.draft = ""; srStop(); hush(); askedAt = null; save(s); render();
   };
-  const next = () => { p.i++; p.stage = "q"; askedAt = Date.now(); save(s); render(); };
-  clearInterval(viewMock._t);
-  if (p.stage === "q") viewMock._t = setInterval(() => {
-    const el = $("#m-timer"); if (!el){ clearInterval(viewMock._t); return; }
-    const sec = Math.round((Date.now() - askedAt)/1000);
-    el.textContent = `${sec}초`; el.classList.toggle("over", sec > 60);
-  }, 1000);
+  box.onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); submit(); } };
+  const move = stage => { srStop(); hush(); askedAt = null; spokenKey = null; cam.err = ""; p.draft = ""; p.stage = stage; save(s); render(); };
+  const next = () => {
+    if (!rec) p.log[p.i] = {q:q.q, area:q.area, evidence:q.evidence, source:q.source, skipped:true};
+    p.i++; move("q");
+  };
+  const retry = () => {
+    if (currentRec){
+      const {attempts, ...previous} = currentRec;
+      currentRec.attempts = [...(attempts||[]), previous].slice(-3);
+    }
+    move(tail ? "tail" : "q");
+  };
 
   return h("div",{style:"display:grid;gap:12px"},
     h("div",{class:"row"},
-      h("span",{class:"label",text:`${q.area} · ${p.i+1} / ${qs.length}`}),
-      h("span",{class:"spacer"}),
-      h("span",{class:"timer",id:"m-timer"})),
-    (() => {                                       // 새 질문이 뜨면 한 번만 읽는다 (다시 그려도 되풀이하지 않게)
-      const key = s.id + "|" + p.i;
-      if (voiceOn && p.stage === "q" && spokenKey !== key){ spokenKey = key; setTimeout(() => speak(q.q), 150); }
-      return null;
-    })(),
-    window.speechSynthesis ? h("div",{class:"row"},
-      h("button",{text:"질문 다시 듣기",onclick:()=>speak(q.q)}),
-      h("button",{text: voiceOn ? "읽어 주기 끄기" : "읽어 주기 켜기",onclick:()=>{ voiceOn = !voiceOn; if (!voiceOn) hush(); render(); }}),
-      h("span",{class:"muted",text: voiceOn ? "질문이 뜨면 저절로 읽어 줍니다" : "소리 없이 글로만 봅니다"})) : null,
-    h("div",{class:"msg them",style:"max-width:none"}, q.q,
+      h("span",{class:"label",text:`${q.area} · ${p.i+1} / ${qs.length} · ${tail ? "꼬리질문" : "기본 질문"}${feedback ? " 점검" : ""}`})),
+    !feedback && voicePanel(currentQ.q, gkey(s)+"|rule|"+p.i+"|"+p.stage),
+    tail && h("details",{class:"raw"}, h("summary",{text:"기본 질문과 내 답변"}),
+      h("p",{text:q.q}), h("p",{text:rec?.a || ""})),
+    h("div",{class:"msg them",style:"max-width:none"}, currentQ.q,
       h("div",{class:"meta"}, h("q",{class:"quote",text:q.evidence||""}), srcTag(q.source))),
 
-    p.stage === "feedback" && rec ? [
-      h("div",{class:"msg me",style:"max-width:none"}, rec.a, h("div",{class:"meta",text:`${rec.a.length}자 · ${rec.secs ?? "-"}초`}),
-      ),
-      h("div",{class:"msg fb",style:"max-width:none"},
-        h("div",{class:"label",text:"점검"}),
-        h("ul",{style:"margin:6px 0 0;padding-left:18px"}, rec.notes.map(([t,m]) =>
-          h("li",null, h("span",{class:"chip "+(t==="ok"?"green":t==="blind"?"red":"amber"),text:t==="ok"?"좋음":t==="blind"?"위반":"고칠 점"}), " ", m))),
-        (q.tails||[]).length ? h("p",{style:"margin:10px 0 0"}, h("b",null,"꼬리질문 · "), q.tails[0]) : null),
+    feedback && currentRec ? [
+      practiceFeedback(currentQ, currentRec),
       h("div",{class:"row"},
+        !tail && !!q.tails?.length && h("button",{class:"primary",text:"꼬리질문 답하기 →",onclick:()=>move("tail")}),
         h("button",{class:"primary",text: p.i+1 < qs.length ? "다음 질문 →" : "마치기",onclick:next}),
-        h("button",{text:"이 질문 다시",onclick:()=>{ p.stage="q"; p.log[p.i]=null; askedAt=Date.now(); save(s); render(); }}))
+        h("button",{text:"다시 답하기",onclick:retry}))
     ] : [
-      camPanel("#p-input"),
+      answerTimer(), dictationPanel("#p-input"), camPanel(),
       h("label",{class:"f",for:"p-input"},"답변", box), flags,
+      currentRec?.attempts?.length ? h("details",{class:"raw"}, h("summary",{text:"이전 답변과 비교하기"}),
+        h("p",{text:currentRec.attempts.at(-1).a})) : null,
       h("div",{class:"row"}, h("button",{class:"primary",text:"답변 제출",onclick:submit}),
         h("button",{text:"이 질문 건너뛰기",onclick:next}), h("span",{class:"spacer"}), cnt)
     ],
-    h("p",{class:"hint",text:"AI 없이 도는 연습 모드입니다. 답변 길이, 걸린 시간, 학생부 근거를 댔는지, 군말, 블라인드 위반을 규칙으로 점검합니다."})
+    h("p",{class:"hint",text:"자동 점검은 길이·키워드·군말·블라인드 표현을 확인합니다. 답변의 사실 여부나 역량 수준을 판정하지 않습니다. 경과 시간에는 생각하고 입력하는 시간이 포함됩니다."})
   );
 }
+function practiceFeedback(q, rec){
+  return h("div",{style:"display:grid;gap:12px"},
+    h("div",{class:"msg me",style:"max-width:none"}, rec.a,
+      h("div",{class:"meta",text:`${rec.a.length}자 · 경과 ${rec.secs ?? "미측정"}${rec.secs != null ? "초" : ""}`})),
+    h("div",{class:"msg fb",style:"max-width:none"},
+      h("div",{class:"label",text:"답변 자동 점검"}),
+      h("ul",{style:"margin:6px 0 0;padding-left:18px"}, (rec.notes||[]).map(([t,m]) =>
+        h("li",null, h("span",{class:"chip "+(t==="ok"?"green":t==="blind"?"red":"amber"),text:t==="ok"?"확인":t==="blind"?"주의":"점검"}), " ", m))),
+      q.skeleton && h("p",null, h("b",{text:"답변 구성 참고 · "}), q.skeleton),
+      (q.baseline || q.avoid) && h("details",{class:"raw"}, h("summary",{text:"질문지의 기본선·주의점과 비교하기"}),
+        q.baseline && h("p",{text:q.baseline}), q.avoid && h("p",{text:"주의점: "+q.avoid}))),
+    rec.attempts?.length ? h("details",{class:"raw"}, h("summary",{text:"다시 답하기 전의 답변"}), h("p",{text:rec.attempts.at(-1).a})) : null);
+}
 function practiceSummary(s, qs){
-  const done = (s.practice?.log||[]).filter(Boolean);
-  if (!done.length) return null;
+  const log = s.practice?.log || [];
+  const done = log.filter(x => x && !x.skipped);
+  const tails = done.flatMap(x => x.tail ? [x.tail] : []);
+  const answers = [...done, ...tails];
+  const skipped = qs.length - done.length;
+  if (!done.length) return h("div",{class:"note",text:`제출한 답변이 없습니다. 건너뛴 기본 질문 ${skipped}개를 다시 연습해 보세요.`});
   const avg = Math.round(done.reduce((n,x)=>n+x.a.length,0)/done.length);
-  const blind = done.reduce((n,x)=>n+x.notes.filter(([t])=>t==="blind").length,0);
-  const weak = done.reduce((n,x)=>n+x.notes.filter(([t,m])=>t==="warn" && m.includes("근거")).length,0);
+  const blind = answers.reduce((n,x)=>n+(x.notes||[]).filter(([t])=>t==="blind").length,0);
+  const weak = answers.filter(x => (x.notes||[]).some(([t,m])=>t==="warn" && m.includes("질문 키워드"))).length;
   return h("div",{class:"note"},
     h("div",{class:"label",text:"연습 결과"}),
     h("ul",{style:"margin:6px 0 0;padding-left:18px"},
-      h("li",{text:`답변 ${done.length}개, 평균 ${avg}자`}),
-      h("li",{text:`학생부 근거가 빠진 답변 ${weak}개`}),
-      h("li",{text:`블라인드 위반 ${blind}건`})));
+      h("li",{text:`기본 질문 답변 ${done.length}개 · 꼬리질문 답변 ${tails.length}개 · 건너뛴 기본 질문 ${skipped}개`}),
+      h("li",{text:`기본 질문 답변 평균 ${avg}자`}),
+      h("li",{text:`질문 키워드를 다른 표현으로 설명했는지 확인할 답변 ${weak}개`}),
+      h("li",{text:`블라인드 표현 확인 필요 ${blind}건`}),
+      h("li",{text:"다시 답한 문항은 마지막 제출 답변을 집계했습니다."})),
+    h("details",{class:"raw"}, h("summary",{text:"질문별 답변·피드백 다시 보기"}),
+      done.map(x => h("div",null, h("h3",{text:x.q}), practiceFeedback({}, x),
+        x.tail && h("div",null, h("h3",{text:"꼬리질문 · "+x.tail.q}), practiceFeedback({}, x.tail))))));
 }
 
 function viewMock(s){
-  const mode = aiReady === false ? "rule" : (s.mockMode || (aiReady ? "ai" : "rule"));
+  const mode = mockMode(s), ui = roundView(s);
   const tabsRow = h("div",{class:"row",style:"margin-bottom:4px"},
-    aiReady !== false && h("button",{class: mode==="ai" ? "primary" : "", text:"Claude 면접관",onclick:()=>{ s.mockMode="ai"; save(s); render(); }}),
-    h("button",{class: mode==="rule" ? "primary" : "", text:"연습 모드 (AI 없음)",onclick:()=>{ s.mockMode="rule"; askedAt=Date.now(); save(s); render(); }}),
-    aiReady === false && aiElsewhere());
-  if (mode === "rule") return h("div",{style:"display:grid;gap:12px"}, tabsRow, viewPractice(s));
-  return h("div",{style:"display:grid;gap:12px"}, tabsRow, viewMockAI(s));
+    hasAI() && h("button",{class: !ui.show && mode==="ai" ? "primary" : "", text: aiReady ? "Claude 면접관" : "AI 면접관 (앱스크립트)",onclick:()=>{ ui.show = false; s.mockMode="ai"; save(s); render(); }}),
+    h("button",{class: !ui.show && mode==="rule" ? "primary" : "", text:"연습 모드 (AI 없음)",onclick:()=>{ ui.show = false; s.mockMode="rule"; save(s); render(); }}),
+    h("button",{class:ui.show ? "primary" : "",text:`회차 기록·비교 (${(s.mockHistory || []).length})`,onclick:()=>{ ui.show = true; render(); }}));
+  if (ui.show) return h("div",{style:"display:grid;gap:12px"}, tabsRow, viewRoundHistory(s));
+  return h("div",{style:"display:grid;gap:12px"}, tabsRow, !hasAI() && aiElsewhere(), gasOpen && gasPanel(),
+    roundControl(s, mode), mode === "rule" ? viewPractice(s) : viewMockAI(s), teacherRecord(s, currentRound(s, mode), true));
 }
 function viewMockAI(s){
   const chat = s.chat || [];
+  const busy = !!mockPending;
+  const retry = chat.at(-1)?.role === "user";
+  const canAnswer = !!chat.length && !retry && !busy;
   const status = h("span",{class:"status",id:"m-status"});
-  const timer = h("span",{class:"timer",id:"m-timer"});
-  const box = h("textarea",{id:"m-input",rows:3,placeholder:"학생 답변을 입력하세요 (말로 30~60초, 글로 약 150~200자)"});
-  const count = h("span",{class:"muted",text:"0자"});
+  const box = h("textarea",{id:"m-input",rows:3,value:s.mockDraft || "",disabled:!canAnswer,placeholder:"학생 답변을 입력하세요. 말로 답하기도 사용할 수 있습니다."});
+  const count = h("span",{class:"muted",text:box.value.length+"자"});
   const live = h("div",{class:"flags"});
-  box.oninput = () => {
+  const update = () => {
     count.textContent = box.value.length + "자";
     live.replaceChildren(...blindCheck(box.value).map(f=>h("span",{class:"chip red",text:"블라인드: "+f.label+" ‘"+f.match+"’"})));
   };
-  const send = h("button",{class:"primary",id:"m-send",text: chat.length ? "답변 보내기" : "면접 시작"});
+  box.oninput = () => { beginAnswer(); s.mockDraft = box.value; save(s); update(); };
+  update();
+  const send = h("button",{class:"primary",id:"m-send",disabled:busy,text:busy ? "면접관 응답 중…" : retry ? "응답 다시 받기" : chat.length ? "답변 보내기" : "면접 시작"});
   send.onclick = () => {
     const t = box.value.trim();
-    if (chat.length && !t) return;
-    sendMock(s, chat.length ? t : "", {status});
+    if (busy || (canAnswer && !t)) return;
+    sendMock(s, canAnswer ? t : "");
   };
-  box.onkeydown = e => { if (e.key==="Enter" && (e.ctrlKey||e.metaKey)) send.click(); };
-  const stop = h("button",{id:"m-stop",text:"중단",hidden:true,onclick:()=>mockCtl?.abort()});
-  let armed = false;
-  const reset = h("button",{text:"처음부터",onclick:()=>{
-    if (!armed){ armed = true; reset.textContent = "기록 지우기 확인"; return; }
-    s.chat = []; askedAt = null; save(s); render();
-  }});
+  box.onkeydown = e => { if (e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); send.click(); } };
+  const stop = h("button",{id:"m-stop",text:"중단",hidden:!busy,onclick:()=>mockCtl?.abort()});
 
   const msgs = chat.map(m => {
     if (m.role === "assistant"){
@@ -1885,18 +2507,9 @@ function viewMockAI(s){
     }
     const over = m.secs != null && m.secs > 60;
     return h("div",{class:"msg me"}, m.content,
-      h("div",{class:"meta"}, `${m.content.length}자`, m.secs!=null ? ` · 답변 ${m.secs}초${over?" (60초 초과)":""}` : ""),
+      h("div",{class:"meta"}, `${m.content.length}자`, m.secs!=null ? ` · 입력·생각 포함 경과 ${m.secs}초${over?" (60초 초과)":""}` : ""),
       (m.flags||[]).length ? h("div",{class:"flags"}, m.flags.map(f=>h("span",{class:"chip red",text:"블라인드: "+f}))) : null);
   });
-
-  clearInterval(viewMock._t);
-  if (chat.length && chat.at(-1).role === "assistant" && askedAt){
-    viewMock._t = setInterval(() => {
-      const el = $("#m-timer"); if (!el){ clearInterval(viewMock._t); return; }
-      const sec = Math.round((Date.now()-askedAt)/1000);
-      el.textContent = `답변 시간 ${sec}초`; el.classList.toggle("over", sec > 60);
-    }, 1000);
-  }
 
   const cnt = askedCount(s), nx = nextArea(s);
   const progress = h("div",{class:"row",style:"gap:6px"},
@@ -1906,10 +2519,13 @@ function viewMockAI(s){
   return h("div",{style:"display:grid;gap:12px"}, progress,
     !s.sheet && h("div",{class:"note",text:"예상질문지를 먼저 만들면 면접관이 지뢰 항목을 우선 파고듭니다. 질문지 없이도 학생부만으로 진행할 수 있습니다."}),
     h("div",{class:"chat",id:"chat"}, msgs.length ? msgs : h("div",{class:"empty",text:"면접관이 한 번에 한 문항씩 묻고, 답하면 꼬리질문을 던집니다. 새 질문 3개마다 잘한 점·고칠 점·블라인드 위반 여부를 피드백합니다."})),
+    canAnswer && voicePanel(chat.at(-1).content, gkey(s)+"|ai|"+chat.length),
+    canAnswer && answerTimer(),
+    canAnswer && dictationPanel("#m-input"),
     h("label",{class:"f",for:"m-input"},"답변", box),
     live,
-    h("div",{class:"row"}, send, stop, status, h("span",{class:"spacer"}), timer, count, reset),
-    h("p",{class:"hint",text:"Ctrl+Enter로 보내기. 학생이 직접 입력하거나, 말로 한 답을 선생님이 받아 적어도 됩니다."})
+    h("div",{class:"row"}, send, stop, status, h("span",{class:"spacer"}), count),
+    h("p",{class:"hint",text:"Ctrl+Enter로 보내기. 응답을 기다리는 동안에는 다시 제출되지 않습니다. 중단하거나 오류가 나면 제출한 답변에서 다시 이어갈 수 있습니다."})
   );
 }
 
